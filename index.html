@@ -2497,6 +2497,13 @@ function gfPickHtml(r){
     CARD_GRP[key]='Gut-Friendly';CARD_ORDER.push(key);
   }
 })();
+// ---- Old World recipe cards (Dec 3) ----
+R.filter(function(r){return r.group==='Old World'}).forEach(function(r){
+  var key=r.id,img='img/dish/'+key+'-1.jpg';
+  CARDS.push({key:key,title:r.lbl,img:'img/'+key+'-sheet.jpg',link:r.id,note:'Your Old World recipe card. The app keeps its own measurements; this card is the photo and a reference copy.'});
+  CARD_GRP[key]='Old World';CARD_ORDER.push(key);ITEM_IMG[r.id]={img:img,card:key};
+  r.img=img;r.imgCard=key;r.imgExact=true;(r.alsoCards=r.alsoCards||[]).push(key);
+});
 R.forEach(function(r){if(r.pick)gfApply(r)});
 
 // ---- Gut-Friendly tools ----
