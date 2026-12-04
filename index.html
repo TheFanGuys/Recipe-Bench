@@ -2464,12 +2464,15 @@ function gfApply(r){
   var s=gfSelFor(r),key=r.pick.map(function(p){return s[p.k]}).join('|'),v=GF_VAR[r.pmap[key]];
   if(!v) return;
   r.ing=v.ing;r.st=v.st;r.nt=v.nt;r._vt=v.t;
+  var vid=r.pmap[key];r.img='img/dish/'+vid+'-1.jpg';r.imgCard=vid;r.imgExact=true;r.alsoCards=[vid];
 }
 function gfSet(id,k,val){
   var r=R.filter(function(x){return x.id===id})[0];if(!r)return;
   gfSelFor(r)[k]=val;
   try{localStorage.setItem('bk_gfpick_'+id,JSON.stringify(GF_SEL[id]))}catch(e){}
   renderGeneric();
+  var im=document.querySelector('#dishHero img.dishimg'),cl=document.querySelector('#dishHero a.cardlink');
+  if(im)im.src=DU(r.img);if(cl)cl.href=hashFor({screen:'card',key:r.imgCard});
 }
 function gfPickHtml(r){
   var s=gfSelFor(r),h='<section class="card"><h2>Make it your way</h2>';
@@ -2481,6 +2484,19 @@ function gfPickHtml(r){
      '<p class="note"><a href="#/tool/gutswaps">Gentle swaps</a> · <a href="#/tool/gutguide">Gut-friendly guide</a> · <a href="#/tool/gutlog">Food &amp; symptom diary</a></p></section>';
   return h;
 }
+// ---- Gut-Friendly recipe cards (Dec 3) ----
+(function(){
+  var vlink={};R.forEach(function(r){if(r.pmap)Object.keys(r.pmap).forEach(function(k){vlink[r.pmap[k]]=r.id})});
+  for(var n=1;n<=141;n++){
+    var key='gf-'+('00'+n).slice(-3),link,title;
+    if(n<=120){link=vlink[key];title=GF_VAR[key]?GF_VAR[key].t:key}
+    else{link='gf-c'+('0'+(n-120)).slice(-2);var rc=R.filter(function(x){return x.id===link})[0];title=rc?rc.lbl:link;
+      if(rc){rc.img='img/dish/'+key+'-1.jpg';rc.imgCard=key;rc.imgExact=true;(rc.alsoCards=rc.alsoCards||[]).push(key)}
+      ITEM_IMG[link]={img:'img/dish/'+key+'-1.jpg',card:key}}
+    CARDS.push({key:key,title:title,img:'img/'+key+'-sheet.jpg',link:link,note:'Your gut-friendly recipe card. The app matches the card.'});
+    CARD_GRP[key]='Gut-Friendly';CARD_ORDER.push(key);
+  }
+})();
 R.forEach(function(r){if(r.pick)gfApply(r)});
 
 // ---- Gut-Friendly tools ----
