@@ -2525,6 +2525,12 @@ R.filter(function(r){return r.group==='Griddle'}).forEach(function(r){
   CARD_GRP[key]='Griddle';CARD_ORDER.push(key);ITEM_IMG[r.id]={img:img,card:key};
   r.img=img;r.imgCard=key;r.imgExact=true;(r.alsoCards=r.alsoCards||[]).push(key);
 });
+R.filter(function(r){return r.group==='Irish'}).forEach(function(r){
+  var key=r.id,img='img/dish/'+key+'-1.jpg';
+  CARDS.push({key:key,title:r.lbl,img:'img/'+key+'-sheet.jpg',link:r.id,note:'Your Irish Country Kitchen recipe card. The card shows US amounts only; the app recipe can scale and keeps its own measurements.'});
+  CARD_GRP[key]='Irish';CARD_ORDER.push(key);ITEM_IMG[r.id]={img:img,card:key};
+  r.img=img;r.imgCard=key;r.imgExact=true;(r.alsoCards=r.alsoCards||[]).push(key);
+});
 R.forEach(function(r){if(r.pick)gfApply(r)});
 
 // ---- Gut-Friendly tools ----
@@ -5453,7 +5459,7 @@ if(location.hash&&location.hash!=='#/'){applyRoute(parseHash())}
 else{try{history.replaceState(null,'','#/')}catch(e){} applyRoute({screen:'home'})}
 
 // ==== New UI layer: photo tiles, tilt, reveal ====
-function catImg(k){return DU(({baking:'img/dish/focaccia-1.jpg',breakfast:'img/dish/sheetpanbreakfast-1.jpg',mealprep:'img/dish/burritobowls-1.jpg',glutenfree:'img/dish/gfbread-1.jpg',soups:'img/dish/soupbases-2.jpg',desserts:'img/dish/dessertsauce-1.jpg',entrees:'img/dish/burgers-1.jpg',sides:'img/dish/vegseas-5.jpg',sauces:'img/dish/mother-6.jpg',marinades:'img/dish/beefmar-2.jpg',rubs:'img/dish/seasblends-1.jpg',intl:'img/dish/asian-5.jpg',copycat:'img/dish/bbqsauce-1.jpg',holiday:'img/food/good-eats-roast-turkey.jpg',goodeats:'img/goodeats-cover.jpg',oldworld:'img/dish/ow-cormarye-1.jpg',gutfriendly:'img/dish/gf-041-1.jpg',griddle:'img/dish/gr-041-1.jpg'})[k])}
+function catImg(k){return DU(({baking:'img/dish/focaccia-1.jpg',breakfast:'img/dish/sheetpanbreakfast-1.jpg',mealprep:'img/dish/burritobowls-1.jpg',glutenfree:'img/dish/gfbread-1.jpg',soups:'img/dish/soupbases-2.jpg',desserts:'img/dish/dessertsauce-1.jpg',entrees:'img/dish/burgers-1.jpg',sides:'img/dish/vegseas-5.jpg',sauces:'img/dish/mother-6.jpg',marinades:'img/dish/beefmar-2.jpg',rubs:'img/dish/seasblends-1.jpg',intl:'img/dish/asian-5.jpg',copycat:'img/dish/bbqsauce-1.jpg',holiday:'img/food/good-eats-roast-turkey.jpg',goodeats:'img/goodeats-cover.jpg',oldworld:'img/dish/ow-cormarye-1.jpg',gutfriendly:'img/dish/gf-041-1.jpg',griddle:'img/dish/gr-041-1.jpg',irish:'img/dish/ir-01-1.jpg'})[k])}
 function catGen(k){return ({baking:'gen1',desserts:'gen2',glutenfree:'gen3',mealprep:'gen3',breakfast:'gen1'})[k]}
 function imgFor(id){return DU(imgFor0(id))}
 function imgFor0(id){if(typeof ITEM_IMG!=='undefined'&&ITEM_IMG[id])return ITEM_IMG[id].img;var r=R.filter(function(x){return x.id===id})[0];if(r&&r.img)return r.img;var fs=typeof foodFile==='function'?foodFile(id):null;if(fs&&typeof FOOD_IMGS!=='undefined'&&FOOD_IMGS[fs])return 'img/food/'+fs+'.jpg';var p=(typeof PH!=='undefined'&&PH.rows)?PH.rows.filter(function(x){return x.kind==='dish'&&x.rid===id})[0]:null;return p?photoUrl(p):null}
