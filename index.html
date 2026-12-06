@@ -4405,14 +4405,16 @@ function dogHtml(r){
    '<p class="note" style="margin:0">Your dog: '+p.lb+' lb, needs about <b>'+p.der.toLocaleString()+' kcal a day</b>. This batch is about <b>'+(kc/p.der).toFixed(1)+' days</b> of food. <a href="#/tool/dogcal">Change dog weight →</a></p>'+
    '<label class="note" style="display:block;margin-top:8px">Weigh the cooked batch (grams, without the container):<br><input id="dogBw" inputmode="numeric" value="'+esc(bw)+'" placeholder="e.g. 2400" style="width:120px;margin-top:4px" oninput="dogPortion(\''+r.id+'\','+kc+')"></label>'+
    '<div id="dogPor" class="note"></div>'+
-   '<p class="note">Feed it as two meals. Check the ribs every 2 weeks: if you can\'t feel them easily, cut 10%; if they show, add 10%.</p></section>';
+   '<p class="note">Feed it as two meals. Check the ribs every 2 weeks: if you can\'t feel them easily, cut 10%; if they show, add 10%.</p></section>'+
+   '<section class="card"><h2>Store it</h2><dl class="mptab"><dt>Fridge</dt><dd>40°F or colder, up to 3 days</dd><dt>Freezer</dt><dd>0°F, best within 2–3 months</dd><dt>Thaw</dt><dd>In the fridge overnight; use within 3 days; don\'t refreeze</dd></dl><a class="cardlink" href="#/tool/dogbulk">Bulk prep &amp; full storage rules →</a></section>';
 }
 function dogPortion(id,kc){var el=$('dogPor'),w=parseFloat(($('dogBw')||{}).value);if(!el)return;dogSet('bk_dogbw_'+id,isFinite(w)?String(w):'');if(!(w>0)){el.innerHTML='Enter the cooked weight to see grams per meal.';return}var p=dogProfile(),day=w*p.der/kc;el.innerHTML='<b>'+Math.round(day)+' g a day</b> = <b>'+Math.round(day/2)+' g per meal</b> (2 meals). Topper only (no powder yet): '+Math.round(day*.1)+' g a day max.'}
 function dogSave(id){var v=(($('dogBal')||{}).value||'').trim();dogSet('bk_dogbi_'+id,v);if(LAST_RENDER)LAST_RENDER()}
 SECTIONS.dogfood={label:'Dog Food',top:function(){var p=dogProfile();return '<p class="note" style="margin:0 0 10px">Home-cooked meals for your dog ('+p.lb+' lb, about '+p.der.toLocaleString()+' kcal a day). <a href="#/tool/dogcal">Change weight →</a></p>'+
+ '<a class="mpsafe" href="#/tool/dogbulk"><b>Bulk prep &amp; storage</b><span>Cook a week or a month at once: batches, shopping list, containers, fridge and freezer rules.</span></a>'+
  '<a class="mpsafe" href="#/tool/dogbuild"><b>Make your own dog food</b><span>Pick a meat, starch and vegetables. Get amounts, nutrition facts and the steps to make it complete.</span></a>'+
  '<section class="card" id="dogHow"><h2>Make them complete</h2><p class="note" style="margin:0">These 10 recipes are not complete meals by themselves. Board-certified vet nutritionists, holistic vets and UC Davis research agree home recipes almost always come up short on calcium and trace minerals unless a measured supplement is added.</p><ol class="note"><li>Open <a href="https://secure.balanceit.com/" target="_blank" rel="noopener">the Balance It recipe builder</a> (free).</li><li>Enter your dog: adult, fixed, '+p.lb+' lb.</li><li>Add the recipe\'s ingredients and gram amounts exactly as listed here.</li><li>Pick <b>Balance IT Canine</b>. If it wants an oil, choose fish oil or olive oil, not canola.</li><li>Type the teaspoons it gives you into the box on that recipe page here. The recipe then shows as complete.</li></ol><p class="note">Before switching fully, show the plan to your vet. Switch over 7–10 days, and get bloodwork after a few months on homemade food.</p></section>'+
- '<p class="note warn">Never feed: onion, garlic, chives, leeks, grapes, raisins, xylitol, chocolate, macadamia nuts, cooked bones, or seasoned broth. Fridge 3 days, freezer 2–3 months.</p>'},
+ '<p class="note warn">Never feed: onion, garlic, chives, leeks, grapes, raisins, xylitol, chocolate, macadamia nuts, cooked bones, or seasoned broth. Fridge 3 days, freezer 2–3 months. <a href="#/tool/dogbulk">Storage rules →</a></p>'},
  tabs:DOG_TABS.map(function(t){return {key:t[0],label:t[1],items:function(){return R.filter(function(r){return r.group==='Dog Food'&&r.gt===t[0]}).map(function(r){return {id:r.id,label:r.lbl,sub:r.gsub}})}}})};
 // ---- Dog Food: build-your-own guide ----
 // per 100 g raw/dry: kcal, protein, fat, carb, fiber; f = cooked weight / raw weight; d = tsp per raw gram (for cups); t = safe temp
@@ -4463,6 +4465,44 @@ TOOLS.push({key:'dogbuild',label:'Make your own dog food',sub:'Step-by-step buil
   ['dbP','dbC','dbD'].forEach(function(id){$(id).onchange=dogBuildCalc});
   [].forEach.call(document.querySelectorAll('.dbV'),function(e){e.onchange=dogBuildCalc});
   dogBuildCalc();
+}});
+// ---- Dog Food: storage + bulk prep ----
+var DOG_STORE='<ul class="swaplist">'+
+ '<li><b>Cool fast:</b> spread the cooked food in shallow pans and get it into the fridge within 2 hours (1 hour if the kitchen is over 90°F). Don\'t leave a deep pot cooling on the stove.</li>'+
+ '<li><b>Fridge:</b> 40°F or colder. Use within 3 days.</li>'+
+ '<li><b>Freezer:</b> 0°F. Best within 2–3 months (safe longer, but it dries out and loses quality).</li>'+
+ '<li><b>Thaw:</b> in the fridge overnight, never on the counter. Use thawed food within 3 days. Don\'t refreeze it.</li>'+
+ '<li><b>Serving:</b> cold or room temp is fine. To take the chill off, warm gently; never boil or microwave in plastic. Pick up anything left in the bowl after the meal and throw it out.</li>'+
+ '<li><b>Supplements:</b> follow your Balance It recipe printout for when to add the powder. Add fish oil at serving time, not before freezing (it goes rancid).</li>'+
+ '<li><b>Clean:</b> wash hands, boards and the dog bowl with hot soapy water after every meal. Keep raw meat away from your own food.</li>'+
+ '<li><b>Toss it if</b> it smells sour, looks slimy, has mold, or you\'re not sure how old it is.</li></ul>';
+function dogCookedEst(r){return r.ing.reduce(function(s,i){if(i[3]!=='g')return s;var n=i[1];var f=/Lean ground|Boneless|chicken|turkey|pork|salmon|cod|lamb/i.test(n)?.75:/rice/i.test(n)?2.8:/oats/i.test(n)?5:.95;return s+i[2]*f},0)}
+function dogBulkCalc(){
+  var p=dogProfile(),id=$('bkR').value,days=parseInt($('bkD').value,10),per=parseInt($('bkM').value,10);
+  dogSet('bk_dogbulk',JSON.stringify({r:id,d:days,m:per}));
+  var r=R.filter(function(x){return x.id===id})[0];if(!r)return;
+  var need=days*p.der,batches=Math.ceil(need/r.dog.kcal-0.05),mult=batches;
+  var cooked=dogCookedEst(r)*mult,meals=Math.floor(batches*r.dog.kcal/(p.der/2)),perMeal=cooked/meals,cont=Math.ceil(meals/per);
+  var shop=r.ing.filter(function(i){return i[3]==='g'}).map(function(i){var g=i[2]*mult;return '<tr><td>'+i[1]+'</td><td class="g">'+(g>=450?(g/453.6).toFixed(1)+' lb':Math.round(g)+' g')+(i[4]&&i[4]!=='egg'?' · '+vol(g*i[4]).txt:'')+(i[4]==='egg'?' · '+Math.round(g/50)+' eggs':'')+'</td></tr>'}).join('');
+  var fridgeDays=Math.min(3,days),frozen=Math.max(0,days-3);
+  $('bkOut').innerHTML='<section class="card"><h2>'+days+' days of '+r.lbl.toLowerCase()+'</h2>'+
+   '<p class="note" style="margin:0">Your '+p.lb+'-lb dog needs about '+(need).toLocaleString()+' kcal for '+days+' days. One batch is '+r.dog.kcal.toLocaleString()+' kcal, so make <b>'+batches+' batch'+(batches>1?'es':'')+'</b>'+(batches*r.dog.kcal>need*1.15?' (a little extra; freeze it)':'')+'.</p>'+
+   '<p class="note">Cooked weight about <b>'+(cooked/453.6).toFixed(1)+' lb</b>. That\'s '+meals+' meals of about <b>'+Math.round(perMeal)+' g</b> each. Weigh the real batch and use the Daily portion box on the recipe for exact grams.</p>'+
+   '<p class="note">Containers: <b>'+cont+'</b> (each holding '+per+' meal'+(per>1?'s':'')+', about '+Math.round(perMeal*per)+' g). Fridge '+fridgeDays+' day'+(fridgeDays>1?'s':'')+' of food'+(frozen?', freeze the other '+frozen+' days':'')+'.</p>'+
+   '<p class="note"><a href="#/recipe/'+r.id+'">Open the recipe and set How many batches to '+batches+' →</a></p></section>'+
+   '<section class="card"><h2>Shopping list</h2><table>'+shop+'<tr><td>Balance IT Canine</td><td class="g">'+(dogGet('bk_dogbi_'+r.id,'')?(parseFloat(dogGet('bk_dogbi_'+r.id,''))*mult)+' tsp total':'amount from Balance It × '+batches)+'</td></tr></table></section>'+
+   '<section class="card"><h2>Prep day plan</h2><ol class="note"><li>Start the rice or oats and the potatoes first; they take longest.</li><li>Cook the meat in batches so it browns instead of steaming. Use your biggest pot or two pans; bring it to the safe temperature and drain the fat.</li><li>Steam the vegetables, then chop small or mash.</li><li>Spread everything on sheet pans to cool for 20–30 minutes, then mix in your biggest bowl or a clean cooler.</li><li>Stir in the Balance IT Canine evenly (mix well so every meal gets its share).</li><li>Weigh the whole batch, then weigh out '+cont+' containers.</li><li>Label each one: recipe, date, grams. Fridge the first '+fridgeDays+' day'+(fridgeDays>1?'s':'')+'; freeze the rest flat.</li><li>Each night, move the next container from the freezer to the fridge.</li></ol></section>'+
+   '<section class="card"><h2>Storage rules</h2>'+DOG_STORE+'</section>';
+}
+TOOLS.push({key:'dogbulk',label:'Dog food bulk prep',sub:'Batch cooking, portions and storage',icon:'fridge',render:function(){
+  var s={};try{s=JSON.parse(dogGet('bk_dogbulk','{}'))||{}}catch(e){}
+  var rs=R.filter(function(r){return r.group==='Dog Food'});
+  $('toolBody').innerHTML='<section class="card"><h2>Bulk prep</h2><p class="note" style="margin:0">Cook once, feed for a week or a month. Pick a recipe and how long it should last.</p>'+
+   '<label class="note" style="display:block;margin-top:10px">Recipe<br><select id="bkR">'+rs.map(function(r){return '<option value="'+r.id+'"'+(r.id===s.r?' selected':'')+'>'+r.lbl+'</option>'}).join('')+'</select></label>'+
+   '<label class="note" style="display:block;margin-top:8px">How many days<br><select id="bkD">'+[3,7,14,21,30].map(function(d){return '<option value="'+d+'"'+(d===(s.d||7)?' selected':'')+'>'+d+' days</option>'}).join('')+'</select></label>'+
+   '<label class="note" style="display:block;margin-top:8px">Meals per container<br><select id="bkM"><option value="1"'+(s.m===1?' selected':'')+'>1 meal (grab and go)</option><option value="2"'+(s.m!==1&&s.m!==4?' selected':'')+'>2 meals (one day)</option><option value="4"'+(s.m===4?' selected':'')+'>4 meals (two days)</option></select></label></section><div id="bkOut"></div>'+
+   '<p class="note">Rotate recipes over the month so your dog gets different proteins. Make a small test batch before cooking a month of something new.</p>';
+  ['bkR','bkD','bkM'].forEach(function(id){$(id).onchange=dogBulkCalc});dogBulkCalc();
 }});
 TOOLS.push({key:'dogcal',label:'Dog calories',sub:'Daily calories for your dog',icon:'paw',render:function(){
   var p=dogProfile();
