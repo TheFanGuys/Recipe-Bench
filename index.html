@@ -4404,9 +4404,60 @@ function dogHtml(r){
 function dogPortion(id,kc){var el=$('dogPor'),w=parseFloat(($('dogBw')||{}).value);if(!el)return;dogSet('bk_dogbw_'+id,isFinite(w)?String(w):'');if(!(w>0)){el.innerHTML='Enter the cooked weight to see grams per meal.';return}var p=dogProfile(),day=w*p.der/kc;el.innerHTML='<b>'+Math.round(day)+' g a day</b> = <b>'+Math.round(day/2)+' g per meal</b> (2 meals). Topper only (no powder yet): '+Math.round(day*.1)+' g a day max.'}
 function dogSave(id){var v=(($('dogBal')||{}).value||'').trim();dogSet('bk_dogbi_'+id,v);if(LAST_RENDER)LAST_RENDER()}
 SECTIONS.dogfood={label:'Dog Food',top:function(){var p=dogProfile();return '<p class="note" style="margin:0 0 10px">Home-cooked meals for your dog ('+p.lb+' lb, about '+p.der.toLocaleString()+' kcal a day). <a href="#/tool/dogcal">Change weight →</a></p>'+
+ '<a class="mpsafe" href="#/tool/dogbuild"><b>Make your own dog food</b><span>Pick a meat, starch and vegetables. Get amounts, nutrition facts and the steps to make it complete.</span></a>'+
  '<section class="card" id="dogHow"><h2>Make them complete</h2><p class="note" style="margin:0">These 10 recipes are not complete meals by themselves. Board-certified vet nutritionists, holistic vets and UC Davis research agree home recipes almost always come up short on calcium and trace minerals unless a measured supplement is added.</p><ol class="note"><li>Open <a href="https://secure.balanceit.com/" target="_blank" rel="noopener">the Balance It recipe builder</a> (free).</li><li>Enter your dog: adult, fixed, '+p.lb+' lb.</li><li>Add the recipe\'s ingredients and gram amounts exactly as listed here.</li><li>Pick <b>Balance IT Canine</b>. If it wants an oil, choose fish oil or olive oil, not canola.</li><li>Type the teaspoons it gives you into the box on that recipe page here. The recipe then shows as complete.</li></ol><p class="note">Before switching fully, show the plan to your vet. Switch over 7–10 days, and get bloodwork after a few months on homemade food.</p></section>'+
  '<p class="note warn">Never feed: onion, garlic, chives, leeks, grapes, raisins, xylitol, chocolate, macadamia nuts, cooked bones, or seasoned broth. Fridge 3 days, freezer 2–3 months.</p>'},
  tabs:DOG_TABS.map(function(t){return {key:t[0],label:t[1],items:function(){return R.filter(function(r){return r.group==='Dog Food'&&r.gt===t[0]}).map(function(r){return {id:r.id,label:r.lbl,sub:r.gsub}})}}})};
+// ---- Dog Food: build-your-own guide ----
+// per 100 g raw/dry: kcal, protein, fat, carb, fiber; f = cooked weight / raw weight; d = tsp per raw gram (for cups); t = safe temp
+var DOGF={
+ p:{beef:['Lean ground beef (90%)',176,20,10,0,0,.75,0,160],turkey:['Lean ground turkey (93%)',150,18.7,8.3,0,0,.75,0,165],cbreast:['Chicken breast, skinless',120,22.5,2.6,0,0,.75,0,165],
+  thigh:['Chicken thighs, skinless',121,19.7,4.1,0,0,.75,0,165],tbreast:['Turkey breast',114,23.7,1.5,0,0,.75,0,165],lamb:['Lean ground lamb',250,17.5,19.5,0,0,.72,0,160],
+  pork:['Pork tenderloin',120,21,3.5,0,0,.75,0,145],cod:['Cod or other white fish',82,17.8,.7,0,0,.8,0,145],salmon:['Wild salmon',142,19.8,6.3,0,0,.8,0,145]},
+ c:{brice:['Brown rice (dry)',370,7.9,2.9,77,3.5,2.8,48/185],wrice:['White rice (dry)',365,7.1,.7,80,1.3,3,48/185],oats:['Rolled oats (dry)',379,13.2,6.5,67.7,10.1,5,48/80],
+  quinoa:['Quinoa (dry)',368,14.1,6.1,64,7,2.7,48/170],sweet:['Sweet potato, peeled',86,1.6,.1,20,3,1,0],potato:['White potato, peeled',77,2,.1,17,2.2,1,0]},
+ v:{carrot:['Carrots',41,.9,.2,9.6,2.8,.9,48/128],gbean:['Green beans',31,1.8,.2,7,2.7,.9,48/100],zuc:['Zucchini',17,1.2,.3,3.1,1,.9,48/124],
+  pump:['Plain canned pumpkin',34,1.1,.3,8.1,2.9,1,48/245],spin:['Spinach',23,2.9,.4,3.6,2.2,.3,48/30],broc:['Broccoli',34,2.8,.4,6.6,2.6,.9,48/91],
+  peas:['Green peas',81,5.4,.4,14.5,5.7,.9,48/145],celery:['Celery',14,.7,.2,3,1.6,.9,48/101]}
+};
+function dogBuildCalc(){
+  var p=dogProfile(),pk=$('dbP').value,ck=$('dbC').value,days=parseFloat($('dbD').value)||3;
+  var vk=[].slice.call(document.querySelectorAll('.dbV:checked')).map(function(e){return e.value});
+  dogSet('bk_dogb',JSON.stringify({p:pk,c:ck,d:days,v:vk}));
+  var out=$('dbOut');if(!vk.length){out.innerHTML='<p class="note warn">Pick at least one vegetable.</p>';return}
+  var P=DOGF.p[pk],C=DOGF.c[ck],Vs=vk.map(function(k){return DOGF.v[k]});
+  var kc=function(x){return x[1]/100/x[6]};// kcal per cooked gram
+  var vAvg=Vs.reduce(function(s,x){return s+kc(x)},0)/Vs.length;
+  var target=days*p.der,T=target/(.5*kc(P)+.25*kc(C)+.25*vAvg);
+  var rows=[],tot=[0,0,0,0,0];
+  function add(x,cooked,kind){var raw=cooked/x[6];for(var i=0;i<5;i++)tot[i]+=x[i+1]*raw/100;
+    var amt=kind==='p'?(raw/453.6).toFixed(2)+' lb ('+Math.round(raw)+' g)':x[7]?vol(raw*x[7]).txt+' ('+Math.round(raw)+' g)':Math.round(raw)+' g'+(/potato/i.test(x[0])?' (about '+Math.max(1,Math.round(raw/(/Sweet/.test(x[0])?130:150)))+' medium)':'');
+    rows.push('<tr><td>'+x[0]+'</td><td class="g">'+amt+'</td></tr>')}
+  add(P,T*.5,'p');add(C,T*.25,'c');Vs.forEach(function(x){add(x,T*.25/Vs.length,'v')});
+  var pro=Math.round(tot[1]/tot[0]*1000),fat=Math.round(tot[2]/tot[0]*1000);
+  var ok=function(v,m){return v>=m?'<span style="color:#7fd68a">✓</span>':'<span style="color:#ffb36b">⚠ low</span>'};
+  var bl=[P[0]+': '+Math.round(T*.5/P[6])+' g raw',C[0]+': '+Math.round(T*.25/C[6])+' g'].concat(Vs.map(function(x){return x[0]+': '+Math.round(T*.25/Vs.length/x[6])+' g'}));
+  out.innerHTML='<section class="card"><h2>Your batch ('+days+' days)</h2><table>'+rows.join('')+
+   '<tr><td>Balance IT Canine</td><td class="g">from Balance It (step 4)</td></tr></table><p class="note">About '+Math.round(tot[0]).toLocaleString()+' kcal total, '+p.der.toLocaleString()+' kcal a day for your '+p.lb+'-lb dog. Bowl is about half meat, a quarter starch and a quarter vegetables by cooked weight.</p></section>'+
+   '<section class="card"><h2>Nutrition facts</h2><div class="nutgrid">'+[['Calories',tot[0],''],['Protein',tot[1],'g'],['Fat',tot[2],'g'],['Carbs',tot[3],'g'],['Fiber',tot[4],'g']].map(function(c){return '<div class="nut"><b>'+Math.round(c[1]).toLocaleString()+(c[2]?'<i>'+c[2]+'</i>':'')+'</b><span>'+c[0]+'</span></div>'}).join('')+'</div>'+
+   '<p class="note">Protein '+pro+' g per 1,000 kcal (AAFCO minimum 45) '+ok(pro,45)+' · Fat '+fat+' g per 1,000 kcal (minimum 13.8) '+ok(fat,13.8)+'</p>'+
+   (fat<13.8?'<p class="note warn">Fat is too low for a full meal. Balance It will likely add an oil; choose fish oil or olive oil.</p>':'')+(fat>50?'<p class="note warn">High fat. Drain well; not for dogs with pancreatitis.</p>':'')+
+   '<p class="note">Estimates from standard USDA food values, raw weights, before supplements. Not lab-tested.</p></section>'+
+   '<section class="card"><h2>Make it</h2><ol class="note"><li>Cook the '+P[0].toLowerCase()+' to '+P[8]+'°F'+(P[8]===145&&pk!=='pork'?' and remove every bone':'')+'. Drain the fat.</li><li>Cook the '+C[0].replace(/ \(dry\)/,'').toLowerCase()+' in plain water until soft.</li><li>Steam the vegetables until soft; chop small or mash so your dog can digest them.</li><li><b>Make it complete:</b> open <a href="https://secure.balanceit.com/" target="_blank" rel="noopener">Balance It</a> (free), enter your dog ('+p.lb+' lb, adult), add these ingredients and grams, choose Balance IT Canine and write down the teaspoons it gives you:<br><span style="font-family:monospace;font-size:12px">'+bl.join('<br>')+'</span></li><li>Mix everything, let it cool, then stir in the powder. Don\'t reheat after the powder is in.</li><li>Weigh the batch and split it into '+Math.round(days*2)+' equal meals ('+Math.round(days)+' days, 2 a day). Fridge 3 days, freeze the rest.</li></ol><p class="note">No salt, seasoning, onion, garlic, grapes or raisins. Switch over 7–10 days, and show the recipe to your vet.</p></section>';
+}
+TOOLS.push({key:'dogbuild',label:'Make your own dog food',sub:'Step-by-step builder for your dog',icon:'paw',render:function(){
+  var s={};try{s=JSON.parse(dogGet('bk_dogb','{}'))||{}}catch(e){}
+  var opt=function(o,sel){return Object.keys(o).map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+o[k][0]+'</option>'}).join('')};
+  var vs=s.v||['carrot','gbean','pump'];
+  $('toolBody').innerHTML='<section class="card"><h2>Build your own</h2><p class="note" style="margin:0">Pick one meat, one starch and a few vegetables. The app sizes the batch to your dog\'s calories, shows nutrition facts, and walks you through making it a complete meal. <a href="#/tool/dogcal">Dog: '+dogProfile().lb+' lb →</a></p>'+
+   '<label class="note" style="display:block;margin-top:10px">1. Meat<br><select id="dbP">'+opt(DOGF.p,s.p||'beef')+'</select></label>'+
+   '<label class="note" style="display:block;margin-top:8px">2. Starch<br><select id="dbC">'+opt(DOGF.c,s.c||'brice')+'</select></label>'+
+   '<div class="note" style="margin-top:8px">3. Vegetables (pick 1–4)<br>'+Object.keys(DOGF.v).map(function(k){return '<label style="display:inline-block;margin:4px 10px 0 0"><input type="checkbox" class="dbV" value="'+k+'"'+(vs.indexOf(k)>-1?' checked':'')+'> '+DOGF.v[k][0]+'</label>'}).join('')+'</div>'+
+   '<label class="note" style="display:block;margin-top:8px">Days of food per batch<br><select id="dbD">'+[1,2,3,4,5,7].map(function(d){return '<option'+(d===(s.d||3)?' selected':'')+'>'+d+'</option>'}).join('')+'</select></label></section><div id="dbOut"></div>';
+  ['dbP','dbC','dbD'].forEach(function(id){$(id).onchange=dogBuildCalc});
+  [].forEach.call(document.querySelectorAll('.dbV'),function(e){e.onchange=dogBuildCalc});
+  dogBuildCalc();
+}});
 TOOLS.push({key:'dogcal',label:'Dog calories',sub:'Daily calories for your dog',icon:'paw',render:function(){
   var p=dogProfile();
   $('toolBody').innerHTML='<section class="card"><h2>Your dog</h2><label class="note">Weight (lb)<br><input id="dlb" inputmode="decimal" value="'+p.lb+'" style="width:100px"></label><label class="note" style="display:block;margin-top:8px">Type<br><select id="df"><option value="1.6">Adult, fixed, normal activity</option><option value="1.4">Adult, lazy or needs to lose weight</option><option value="1.8">Adult, not fixed</option><option value="2">Very active / working</option></select></label><div id="dres" class="note" style="margin-top:10px"></div><p class="note">Formula: 70 × (weight in kg)^0.75, times the type factor. It\'s a starting point; adjust by how the ribs feel. Not for puppies, seniors with health problems, or pregnant dogs.</p></section>';
