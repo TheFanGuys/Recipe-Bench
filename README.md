@@ -14,4 +14,4 @@ Single-file app (index.html), no build step. Hosted on GitHub Pages. Upload a ne
 2. Put the same `v` and `s` in version.json. Phones with the app open then see "A new version is ready", and everyone sees what's new once.
 3. For new recipes, add `[date, title, 'id id id']` at the top of `var ADDED`. They show in Newly Added and get a "New" tag for 30 days. Recipes left off the list count as the newest.
 
-The browse-style home page can be previewed by adding `?home=new` to the link. To make it the home page for everyone, set `FLIX_LIVE` to true in index.html.
+The browse-style home page is live. The old skillet home page is still at `?home=classic`. To switch back for everyone, set `FLIX_LIVE` to false in index.html and change the small script at the top of the page to match.

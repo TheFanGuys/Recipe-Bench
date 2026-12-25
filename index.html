@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
 <meta name="theme-color" content="#0B0907">
 
-<script>if(/[?&]home=new\b/.test(location.search))document.documentElement.classList.add("flix")</script>
+<script>if(!/[?&]home=classic\b/.test(location.search))document.documentElement.classList.add("flix")</script>
 <style>
 :root{--bg:#0B0907;--bg2:#15100C;--ink:#F6EDE1;--muted:#A8998A;--line:rgba(255,236,214,.09);--card:rgba(255,240,222,.045);--card2:rgba(255,240,222,.08);
 --accent:#FF8A3D;--accent2:#FFC56B;--aink:#1A0F08;--blue:#7FD6C8;--err:#FF6B5E;--glow:0 0 0 1px rgba(255,138,61,.35),0 10px 40px -10px rgba(255,120,40,.45);
@@ -6013,7 +6013,7 @@ function startHero(){
 // "new version" notice, and everyone sees "what's new" once.
 // New recipes: add [date, title, 'id id id'] at the top of ADDED. Any recipe
 // left off ADDED is treated as the newest, so nothing goes missing.
-var UPDATES=[{"v":"2026-12-25.1","d":"2026-12-25","t":"Newly Added and update notices","s":"There is now a Newly Added section, so you can see the latest recipes in one place.","n":["Newly Added: see the latest recipes in one place, sorted by date.","The app now tells you when there is a new version.","Alton Brown’s Southern Biscuits has a clearer name and an all-butter option."]},{"v":"2026-12-23.1","d":"2026-12-23","t":"Better corn and radish steak","s":"","n":["Rewritten with salting ahead, a thermometer target and clear slicing steps.","Flank steak was swapped for flat iron, with top sirloin as another choice."]},{"v":"2026-12-06.1","d":"2026-12-06","t":"Dog food section","s":"","n":["Ten recipes with a step-by-step builder, daily portions and storage guide."]}];
+var UPDATES=[{"v":"2026-12-25.2","d":"2026-12-25","t":"A new home page","s":"The home page is new. Swipe through rows of recipes, or tap Surprise me.","n":["Swipe through rows like Dinner in a hurry, Steak night and Restaurant copycats.","See a new pick at the top each day.","Tap Surprise me when you can’t decide.","Every section is still there. Tap All sections."]},{"v":"2026-12-25.1","d":"2026-12-25","t":"Newly Added and update notices","s":"There is now a Newly Added section, so you can see the latest recipes in one place.","n":["Newly Added: see the latest recipes in one place, sorted by date.","The app now tells you when there is a new version.","Alton Brown’s Southern Biscuits has a clearer name and an all-butter option."]},{"v":"2026-12-23.1","d":"2026-12-23","t":"Better corn and radish steak","s":"","n":["Rewritten with salting ahead, a thermometer target and clear slicing steps.","Flank steak was swapped for flat iron, with top sirloin as another choice."]},{"v":"2026-12-06.1","d":"2026-12-06","t":"Dog food section","s":"","n":["Ten recipes with a step-by-step builder, daily portions and storage guide."]}];
 var ADDED=[
 ["2026-12-06","Dog food","dog-01 dog-05 dog-06 dog-02 dog-04 dog-08 dog-10 dog-03 dog-07 dog-09"],
 ["2026-12-04","Irish kitchen","ir-01 ir-02 ir-03 ir-04 ir-05 ir-06 ir-07 ir-08 ir-09 ir-10 ir-11 ir-12 ir-13 ir-14 ir-15 ir-16 ir-17 ir-18 ir-19 ir-20 ir-21 ir-22 ir-23 ir-24 ir-25 ir-26 ir-27 ir-28 ir-29 ir-30 ir-31 ir-32 ir-33 ir-34 ir-35 ir-36 ir-37 ir-38 ir-39 ir-40 ir-41 ir-42 ir-43 ir-44 ir-45 ir-46 ir-47 ir-48 ir-49 ir-50 ir-51 ir-52 ir-53 ir-54 ir-55 ir-56 ir-57 ir-58 ir-59 ir-60 ir-61 ir-62 ir-63 ir-64 ir-65 ir-66 ir-67 ir-68 ir-69 ir-70 ir-71 ir-72 ir-73 ir-74 ir-75 ir-76 ir-77 ir-78 ir-79 ir-80 ir-81 ir-82 ir-83"],
@@ -6027,8 +6027,8 @@ var ADDED=[
 ["2026-11-14","Steaks, chili and fish sticks","ribeye-cd-garlicbutter ribeye-cd-panseared ribeye-cd-reversesear ribeye-cd-redwine ribeye-cd-mushroomcream ribeye-cd-butterbasted ribeye-cd-tacos ribeye-cd-coffee ribeye-cd-soyginger ribeye-cd-tapenade ribeye-cd-salad ribeye-cd-chimichurri entree-flanksteak-corn entree-marinatedflank entree-carneasadanachos chili-cookingclassy chili-reedrummond chili-fitfoodie chili-bakerbynature entree-fishsticks"]
 ];
 var APP_V=UPDATES[0].v;
-// The browse-style home. false = only people using ?home=new see it.
-var FLIX_LIVE=false;
+// The browse-style home is live. The old skillet home is still at ?home=classic.
+var FLIX_LIVE=true;
 var FLIX=/[?&]home=new\b/.test(location.search)||(FLIX_LIVE&&!/[?&]home=classic\b/.test(location.search));
 
 var _byId=null;
