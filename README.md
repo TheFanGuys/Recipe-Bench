@@ -7,3 +7,11 @@ Recipe app with 900+ recipes, sauces and rubs, including the full Good Eats (Alt
 Your data is saved on your phone only (in Safari). It is not stored in this repo. If you used BakingPro in Safari itself, its favorites, shopping list and elevation setting carry over. A home-screen icon keeps its own separate storage, so data from a BakingPro home-screen icon does not.
 
 Single-file app (index.html), no build step. Hosted on GitHub Pages. Upload a new index.html to update it.
+
+## Releasing an update
+
+1. In index.html, find `var UPDATES` and add an entry at the top with a new version `v` (date plus a number, such as 2026-12-25.1) and a short summary `s`.
+2. Put the same `v` and `s` in version.json. Phones with the app open then see "A new version is ready", and everyone sees what's new once.
+3. For new recipes, add `[date, title, 'id id id']` at the top of `var ADDED`. They show in Newly Added and get a "New" tag for 30 days. Recipes left off the list count as the newest.
+
+The browse-style home page can be previewed by adding `?home=new` to the link. To make it the home page for everyone, set `FLIX_LIVE` to true in index.html.

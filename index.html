@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
 <meta name="theme-color" content="#0B0907">
 
+<script>if(/[?&]home=new\b/.test(location.search))document.documentElement.classList.add("flix")</script>
 <style>
 :root{--bg:#0B0907;--bg2:#15100C;--ink:#F6EDE1;--muted:#A8998A;--line:rgba(255,236,214,.09);--card:rgba(255,240,222,.045);--card2:rgba(255,240,222,.08);
 --accent:#FF8A3D;--accent2:#FFC56B;--aink:#1A0F08;--blue:#7FD6C8;--err:#FF6B5E;--glow:0 0 0 1px rgba(255,138,61,.35),0 10px 40px -10px rgba(255,120,40,.45);
@@ -311,6 +312,68 @@ img{max-width:100%}
 .rackzoom{right:8px}
 .rackzoom button{width:39px;height:42px}
 
+/* ---------- photo rails, What's New, update notice ---------- */
+.rowhead{display:flex;align-items:flex-end;gap:12px;margin:28px 0 10px}
+.rowhead>div{flex:1;min-width:0}
+.rowhead h2{margin:0;font:700 19px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.01em}
+.rowhead p{margin:3px 0 0;font-size:13px;line-height:1.35;color:var(--muted)}
+.rowhead button{flex:none;background:none;border:0;padding:8px 0 2px 8px;color:var(--accent2);font:600 13.5px Inter,system-ui,sans-serif;cursor:pointer}
+.rail{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px 8px;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.rail::-webkit-scrollbar{display:none}
+.rcard{position:relative;flex:none;width:clamp(128px,35vw,172px);scroll-snap-align:start}
+.rail.big .rcard{width:clamp(200px,58vw,264px)}
+.rcard .go{display:block;width:100%;padding:0;border:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.rpic{position:relative;display:block;aspect-ratio:5/6;border-radius:12px;overflow:hidden;background:linear-gradient(145deg,#4a2412,#1d120c);box-shadow:0 0 0 1px var(--line)}
+.rail.big .rpic{aspect-ratio:4/3}
+.rpic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s var(--ease)}
+.rpic .ph0{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,197,107,.55)}
+.rcard .go:active img{transform:scale(1.05)}
+@media (hover:hover){.rcard .go:hover img{transform:scale(1.06)}}
+.rcap{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:7px;font:600 13.5px/1.3 Inter,system-ui,sans-serif}
+.rnew{position:absolute;left:0;top:10px;padding:4px 7px;border-radius:0 5px 5px 0;background:var(--accent);color:var(--aink);font:800 10px/1 Inter,system-ui,sans-serif;letter-spacing:.04em}
+.rstar{position:absolute;top:5px;right:5px;width:40px;height:40px;border:0;border-radius:12px;background:rgba(10,7,5,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.rstar[aria-pressed="true"]{color:var(--accent2)}.rstar[aria-pressed="true"] svg{fill:var(--accent2)}
+.rail.ranked .rcard{width:clamp(182px,50vw,238px);padding-left:clamp(50px,14vw,66px)}
+.rrank{position:absolute;left:0;bottom:36px;width:clamp(58px,16vw,76px);text-align:center;font:700 clamp(78px,21vw,104px)/.8 Fraunces,Georgia,serif;letter-spacing:-.08em;color:var(--bg);-webkit-text-stroke:2px var(--accent2);pointer-events:none}
+.newstrip{display:inline-block;border:1px solid rgba(255,197,107,.4);border-radius:99px;background:rgba(10,7,5,.75);min-height:40px;padding:0 15px;margin:0 0 12px;color:var(--accent2);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.upd{padding:16px;border-radius:18px;border:1px solid var(--line);background:var(--card);margin:0 0 12px}
+.upd b{display:block;font:400 21px/1.15 Fraunces,Georgia,serif}.upd time{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.upd ul{margin:10px 0 0;padding-left:18px}.upd li{margin:5px 0;font-size:15px}
+.notice{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 24px),440px);padding:14px 14px 12px;border-radius:18px;background:#2a1a10;border:1px solid rgba(255,138,61,.55);box-shadow:0 18px 50px rgba(0,0,0,.6);color:var(--ink)}
+.notice b{display:block;font:700 16px/1.25 Inter,system-ui,sans-serif}.notice p{margin:4px 0 12px;font-size:14px;line-height:1.4;color:#d9cbbb}
+.notice div{display:flex;gap:8px}.notice button{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:transparent;color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+.notice button.yes{background:var(--accent);border-color:var(--accent);color:var(--aink)}
+/* ---------- browse-style home (turned on with FLIX) ---------- */
+#flixTop,#flixRows{display:none}
+.flix .hero3d,.flix .statrow,.flix #continueRow,.flix #newRow{display:none}
+.flix #flixTop,.flix #flixRows{display:block}
+.flix .homebody{position:relative}
+#flixTop{position:sticky;top:0;z-index:25;margin:0 -16px;padding:12px 16px 8px;background:var(--bg);box-shadow:0 8px 14px -6px var(--bg)}
+.flixlogo{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.flixlogo b{font:600 22px/1 Fraunces,Georgia,serif;color:var(--accent);white-space:nowrap}
+.flixlogo span{font-size:13px;color:var(--muted);white-space:nowrap}
+#flixTop .searchbar{animation:none;opacity:1;padding:11px 14px;border-radius:14px}
+#flixTop .searchmode{display:none}#flixTop.searching .searchmode{display:flex}
+.fchips{display:flex;gap:8px;overflow-x:auto;margin:10px -16px 0;padding:0 16px 2px;scrollbar-width:none}.fchips::-webkit-scrollbar{display:none}
+.fchips button{flex:none;min-height:40px;padding:0 15px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:transparent;color:var(--ink);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.fchips button:first-child{background:var(--accent);border-color:var(--accent);color:var(--aink)}
+#flixTop.searching .fchips{display:none}
+.fhero{position:relative;margin:6px -16px 0;min-height:min(118vw,600px);display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
+.fhero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.fhero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,9,7,.35),rgba(11,9,7,0) 22%,rgba(11,9,7,.18) 42%,rgba(11,9,7,.88) 76%,var(--bg))}
+.fhero>div{width:100%;padding:0 16px 6px}
+.fhero small{display:block;font:600 14px/1.2 Inter,system-ui,sans-serif;color:var(--accent2)}
+.fhero h1{margin:6px 0 6px;font:500 clamp(34px,10vw,60px)/1 Fraunces,Georgia,serif;letter-spacing:-.02em;text-wrap:balance;text-shadow:0 2px 20px rgba(0,0,0,.6)}
+.fhero p{margin:0 0 14px;font-size:15.5px;line-height:1.45;max-width:52ch;color:#eadfd2}
+.fact{display:flex;gap:10px;max-width:420px}
+.fact button{flex:1;min-height:48px;border:0;border-radius:12px;font:700 16px Inter,system-ui,sans-serif;cursor:pointer}
+.fact .cook{background:var(--ink);color:#17100a}.fact .keep{background:rgba(120,104,90,.55);color:#fff}
+.fbill{position:relative;display:flex;align-items:flex-end;width:100%;min-height:230px;margin:30px 0 0;padding:16px;border:0;border-radius:20px;overflow:hidden;isolation:isolate;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.fbill>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.fbill::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,9,7,.05) 20%,rgba(11,9,7,.93))}
+.fbill b{display:block;font:500 27px/1.08 Fraunces,Georgia,serif}.fbill i{display:block;font-style:normal;font-size:14.5px;line-height:1.4;margin:5px 0 9px;color:#eadfd2}.fbill u{text-decoration:none;font:700 15px Inter,system-ui,sans-serif;color:var(--accent2)}
+.pvtag{display:block;margin:0 -16px;padding:7px 16px;background:var(--accent2);color:#1b1307;font:700 13px/1.2 Inter,system-ui,sans-serif;text-align:center}
+@media (min-width:820px){.flix main:has(#screenHome[style*="block"]){max-width:1160px}.flix .catgrid{grid-template-columns:repeat(4,1fr)}.flix .cattile:first-child{grid-column:auto;aspect-ratio:3/4}.flix .cattile:first-child .tt{font-size:22px}.flix .toolgrid{grid-template-columns:repeat(4,1fr)}.fhero{border-radius:22px;margin:6px 0 0;min-height:520px}.fhero>img{left:auto;width:60%}.fhero::after{background:linear-gradient(90deg,var(--bg) 42%,rgba(11,9,7,.1) 75%),linear-gradient(180deg,transparent 70%,var(--bg))}.fhero>div{max-width:560px;padding-bottom:60px}.fbill{min-height:300px}}
 </style>
 <style>#scene{opacity:0;transition:opacity .8s ease}#scene.ready{opacity:1}</style>
 </head>
@@ -322,7 +385,7 @@ img{max-width:100%}
 <canvas id="scene" aria-hidden="true"></canvas>
 <div class="herotop"><div class="brandmark"><i></i>The Recipe Bench</div><span class="count-badge" id="totalCount"></span><button class="iconbtn" id="themeToggle" aria-label="Toggle dark mode" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" id="themeIcon"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.3M12 19.2v2.3M4.4 4.4l1.6 1.6M18 18l1.6 1.6M2.5 12h2.3M19.2 12h2.3M4.4 19.6l1.6-1.6M18 6l1.6-1.6"/></svg></button><button class="iconbtn" id="cartBtnHome" aria-label="Shopping list" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="20" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="20" r="1.4" fill="currentColor" stroke="none"/><path d="M2.5 3h2.2l2 12.2a2 2 0 0 0 2 1.7h8.7a2 2 0 0 0 2-1.6L21 8H6"/></svg><span class="badge-dot" id="cartDotHome" style="display:none"></span></button></div>
 <div class="herocopy">
-<div class="eyebrow">v1.2 · Holiday Favorites + cups &amp; spoons measuring</div>
+<button type="button" class="newstrip" id="newLink">What’s new on the bench</button>
 <div class="eyebrow">Find it · Make it · Make it yours</div>
 <h1 class="herotitle"><span>Cook it</span><span>your way.</span></h1>
 <p class="herosub" id="heroSub"></p>
@@ -335,11 +398,14 @@ img{max-width:100%}
 <div class="scrollcue" aria-hidden="true"></div>
 </section>
 <div class="homebody">
+<div id="flixTop"></div>
 <div class="statrow"><div class="stat"><b id="statRecipes">0</b><span>Recipes</span></div><div class="stat"><b id="statCards">0</b><span>Recipe cards</span></div><div class="stat"><b id="statTools">0</b><span>Kitchen tools</span></div></div>
 <div id="searchResults" class="navlist" style="display:none;margin-top:16px"></div>
 <div id="homeBrowse">
+<div id="flixRows"></div>
 <div id="continueRow"></div>
-<div class="sectionlabel">The menu</div>
+<div id="newRow"></div>
+<div class="sectionlabel" id="menuHead">The menu</div>
 <h2 class="sechead">What are we <em>cooking?</em></h2>
 <div id="catList"></div>
 <div class="sectionlabel">Kitchen tools</div>
@@ -495,6 +561,14 @@ img{max-width:100%}
 <div id="screenCard" class="screen" style="display:none">
 <div class="topbar"><button class="backbtn" id="cardBack" aria-label="Back" type="button">‹</button><div class="wordmark mono" id="cardTitleBar"></div></div>
 <div id="cardView"></div>
+</div>
+
+<div id="screenNew" class="screen" style="display:none">
+<div class="topbar">
+<button class="backbtn" id="newBack" aria-label="Back" type="button">‹</button>
+<div class="wordmark">What’s new</div>
+</div>
+<div id="newList"></div>
 </div>
 
 <div id="screenSaved" class="screen" style="display:none">
@@ -4596,10 +4670,10 @@ function showScreen(name){
   $('screenRecipe').style.display=name==='recipe'?'block':'none';
   $('screenShopping').style.display=name==='shopping'?'block':'none';
   $('screenSaved').style.display=name==='saved'?'block':'none';
-  ['Tools','Tool','Cards','Card','Need'].forEach(function(n){$('screen'+n).style.display=name===n.toLowerCase()?'block':'none'});
+  ['Tools','Tool','Cards','Card','Need','New'].forEach(function(n){$('screen'+n).style.display=name===n.toLowerCase()?'block':'none'});
   ['navHome','navTools','navSaved','navShopping'].forEach(function(id){$(id).removeAttribute('aria-current')});
   if(name==='tools'||name==='tool') $('navTools').setAttribute('aria-current','true');
-  if(name==='home'||name==='category'||name==='recipe'||name==='cards'||name==='card'||name==='need') $('navHome').setAttribute('aria-current','true');
+  if(name==='home'||name==='category'||name==='recipe'||name==='cards'||name==='card'||name==='need'||name==='new') $('navHome').setAttribute('aria-current','true');
   else if(name==='saved') $('navSaved').setAttribute('aria-current','true');
   else if(name==='shopping') $('navShopping').setAttribute('aria-current','true');
 }
@@ -5133,6 +5207,7 @@ function hashFor(route){
   if(route.screen==='recipe') return '#/recipe/'+encodeURIComponent(route.id);
   if(route.screen==='shopping') return '#/shopping';
   if(route.screen==='saved') return '#/saved';
+  if(route.screen==='new') return '#/new';
   if(route.screen==='tools') return '#/tools';
   if(route.screen==='tool') return '#/tool/'+route.key;
   if(route.screen==='cards') return '#/cards';
@@ -5149,6 +5224,7 @@ function parseHash(){
   if(parts[0]==='recipe') return {screen:'recipe',id:decodeURIComponent(parts[1]||'')};
   if(parts[0]==='shopping') return {screen:'shopping'};
   if(parts[0]==='saved') return {screen:'saved'};
+  if(parts[0]==='new') return {screen:'new'};
   if(parts[0]==='tools') return {screen:'tools'};
   if(parts[0]==='tool') return {screen:'tool',key:parts[1]};
   if(parts[0]==='cards') return {screen:'cards'};
@@ -5200,6 +5276,8 @@ function applyRoute(route){
   }else if(route.screen==='saved'){
     renderSaved();
     showScreen('saved');
+  }else if(route.screen==='new'){
+    if(typeof ADDED!=='undefined'&&ADDED)renderNew();showScreen('new');
   }else if(route.screen==='tools'){
     renderToolsList();showScreen('tools');
   }else if(route.screen==='tool'){
@@ -5925,9 +6003,257 @@ function startHero(){
   size();frame();requestAnimationFrame(function(){canvas.classList.add('ready')});
 })();
 }
-(document.readyState==="complete"?function(f){f()}:function(f){window.addEventListener("load",f)})(function(){loadThree(startHero)});
+(document.readyState==="complete"?function(f){f()}:function(f){window.addEventListener("load",f)})(function(){if(!document.documentElement.classList.contains('flix'))loadThree(startHero)});
 
 
+
+// ==== What's New, update notice, and the browse-style home ====
+// TO RELEASE AN UPDATE: 1) add an entry at the top of UPDATES with a new v,
+// 2) put the same v in version.json. Phones with the app open then get the
+// "new version" notice, and everyone sees "what's new" once.
+// New recipes: add [date, title, 'id id id'] at the top of ADDED. Any recipe
+// left off ADDED is treated as the newest, so nothing goes missing.
+var UPDATES=[{"v":"2026-12-25.1","d":"2026-12-25","t":"Newly Added and update notices","s":"There is now a Newly Added section, so you can see the latest recipes in one place.","n":["Newly Added: see the latest recipes in one place, sorted by date.","The app now tells you when there is a new version.","Alton Brown’s Southern Biscuits has a clearer name and an all-butter option."]},{"v":"2026-12-23.1","d":"2026-12-23","t":"Better corn and radish steak","s":"","n":["Rewritten with salting ahead, a thermometer target and clear slicing steps.","Flank steak was swapped for flat iron, with top sirloin as another choice."]},{"v":"2026-12-06.1","d":"2026-12-06","t":"Dog food section","s":"","n":["Ten recipes with a step-by-step builder, daily portions and storage guide."]}];
+var ADDED=[
+["2026-12-06","Dog food","dog-01 dog-05 dog-06 dog-02 dog-04 dog-08 dog-10 dog-03 dog-07 dog-09"],
+["2026-12-04","Irish kitchen","ir-01 ir-02 ir-03 ir-04 ir-05 ir-06 ir-07 ir-08 ir-09 ir-10 ir-11 ir-12 ir-13 ir-14 ir-15 ir-16 ir-17 ir-18 ir-19 ir-20 ir-21 ir-22 ir-23 ir-24 ir-25 ir-26 ir-27 ir-28 ir-29 ir-30 ir-31 ir-32 ir-33 ir-34 ir-35 ir-36 ir-37 ir-38 ir-39 ir-40 ir-41 ir-42 ir-43 ir-44 ir-45 ir-46 ir-47 ir-48 ir-49 ir-50 ir-51 ir-52 ir-53 ir-54 ir-55 ir-56 ir-57 ir-58 ir-59 ir-60 ir-61 ir-62 ir-63 ir-64 ir-65 ir-66 ir-67 ir-68 ir-69 ir-70 ir-71 ir-72 ir-73 ir-74 ir-75 ir-76 ir-77 ir-78 ir-79 ir-80 ir-81 ir-82 ir-83"],
+["2026-12-04","Famous Buttermilk Biscuits","bis-hoffman"],
+["2026-12-03","Griddle","gr-001 gr-002 gr-003 gr-004 gr-005 gr-006 gr-007 gr-008 gr-009 gr-010 gr-011 gr-012 gr-013 gr-014 gr-015 gr-016 gr-017 gr-018 gr-019 gr-020 gr-021 gr-022 gr-023 gr-024 gr-025 gr-026 gr-027 gr-028 gr-029 gr-030 gr-031 gr-032 gr-033 gr-034 gr-035 gr-036 gr-037 gr-038 gr-039 gr-040 gr-041 gr-042 gr-043 gr-044 gr-045 gr-046 gr-047 gr-048 gr-049 gr-050 gr-051 gr-052 gr-053 gr-054 gr-055 gr-056 gr-057 gr-058 gr-059 gr-060 gr-061 gr-062 gr-063 gr-064 gr-065 gr-066 gr-067 gr-068 gr-069 gr-070 gr-071 gr-072 gr-073 gr-074 gr-075 gr-076 gr-077 gr-078 gr-079 gr-080 gr-081 gr-082 gr-083 gr-084 gr-085 gr-086 gr-087 gr-088 gr-089 gr-090 gr-091 gr-092 gr-093 gr-094 gr-095 gr-096 gr-097 gr-098 gr-099 gr-100 gr-101 gr-102 gr-103 gr-104 gr-105 gr-106 gr-107 gr-108 gr-109 gr-110 gr-111 gr-112 gr-113 gr-114 gr-115 gr-116 gr-117 gr-118 gr-119 gr-120 gr-121 gr-122 gr-123 gr-124 gr-125 gr-126 gr-127 gr-128 gr-129 gr-130 gr-131 gr-132 gr-133 gr-134 gr-135 gr-136 gr-137 gr-138 gr-139 gr-140 gr-141 gr-142 gr-143 gr-144 gr-145 gr-146 gr-147 gr-148 gr-149 gr-150 gr-151 gr-152 gr-153 gr-154 gr-155 gr-156 gr-157 gr-158 gr-159 gr-160 gr-161 gr-162 gr-163 gr-164 gr-165 gr-166 gr-167 gr-168 gr-169 gr-170 gr-171 gr-172 gr-173 gr-174 gr-175 gr-176 gr-177 gr-178 gr-179 gr-180 gr-181 gr-182 gr-183 gr-184 gr-185 gr-186 gr-187 gr-188 gr-189 gr-190 gr-191 gr-192 gr-193 gr-194 gr-195 gr-196 gr-197 gr-198 gr-199 gr-200"],
+["2026-12-03","Gut-Friendly","gf-c05 gf-c15 gf-c20 gf-c01 gf-c02 gf-c11 gf-c10 gf-c16 gf-c08 gf-c14 gf-c04 gf-c09 gf-c12 gf-c18 gf-c03 gf-c06 gf-c07 gf-c13 gf-c17 gf-c19 gf-c21 gf-build-breakfast gf-build-plate gf-build-stew"],
+["2026-12-03","Old World cookbook dishes","ow-aliter-dulcia ow-pullus-numidicus ow-isicia-omentata ow-blank-mang ow-frumenty ow-makerouns ow-losyns ow-cormarye ow-funges ow-payn-perdew ow-pompkin-pudding ow-johny-cake ow-indian-pudding ow-election-cake ow-shrewsbury-cake ow-alamode-round ow-gumbo-randolph ow-ochra-soup ow-fried-chickens ow-barbecue-shote ow-beef-a-la-mode ow-gaspacho ow-sweet-potato-pudding ow-toad-in-the-hole ow-yorkshire-pudding ow-victoria-sandwiches ow-bread-butter-pudding ow-welsh-rarebit ow-boston-baked-beans ow-parker-house-rolls ow-fish-chowder ow-doughnuts ow-zuppa-fagiuoli ow-cappelletti ow-panata"],
+["2026-11-24","Holiday turkey, stuffing and gravy","entree-turkeybreast-sahc entree-turkeybreast-ar entree-turkeylegs side-stuffing-martha side-stuffing-oldfashioned sauce-turkey-gravy-dd side-white-rice"],
+["2026-11-15","Recipe Critic and Triple D fan recipes","cb-rc-cheddar-bay-biscuits-red-lobster-copycat cb-rc-olive-garden-salad-copycat cb-rc-frosted-lemonade-chick-fil-a-copycat cb-rc-avocado-egg-rolls-cheesecake-factory-copycat cb-rc-mongolian-beef-p-f-changs-copycat cb-rc-broccoli-cheese-soup-panera-copycat cb-rc-breadsticks-olive-garden-copycat cb-rc-chicken-nuggets-and-sauce-chick-fil-a-copycat cb-rc-beef-and-cheddar-sliders-arbys-copycat cb-rc-lemon-loaf-starbucks-copycat cb-rc-skillet-queso-chilis-copycat cb-rc-crispy-fried-green-beans-p-f-changs-copycat cb-rc-fried-chicken-roscoes-copycat cb-rc-brown-bread-cheesecake-factory-copycat cb-rc-chopped-salad-portillos-copycat cb-rc-arbys-sauce-copycat cb-rc-raising-canes-sauce-copycat cb-rc-in-n-out-spread-copycat cb-rc-cinnamon-honey-butter-texas-roadhouse-copycat cb-rc-5-minute-cajun-shrimp cb-rc-air-fryer-pork-fajitas cb-rc-crockpot-olive-garden-chicken-pasta cb-rc-crockpot-bourbon-chicken cb-rc-korean-ground-beef-rice-bowls cb-rc-italian-christmas-cookies cb-rc-homemade-caramels cb-rc-christmas-cornflake-wreaths cb-rc-christmas-crack cb-rc-2-ingredient-fudge cb-rc-eggnog-cookies cb-rc-peppermint-divinity cb-rc-gingerbread-crinkle-cookies cb-rc-grinch-cookies cb-rc-triple-chocolate-peppermint-cookies cb-rc-ooey-gooey-chex-mix cb-rc-no-bake-oreo-balls cb-ddd-smoky-brisket-chili cb-ddd-spicy-green-chili-pork cb-ddd-cincinnati-style-chili cb-ddd-white-chicken-chili cb-ddd-texas-style-no-bean-chili cb-ddd-vegetarian-three-bean-chili cb-ddd-smoky-bacon-jalape-o-burger cb-ddd-bbq-brisket-topped-burger cb-ddd-chili-cheese-crunch-burger cb-ddd-buffalo-blue-burger cb-ddd-southwest-green-chile-burger cb-ddd-mac-n-cheese-monster-burger cb-ddd-bacon-wrapped-bbq-meatloaf cb-ddd-spicy-southwest-chorizo-meatloaf cb-ddd-mushroom-gravy-smothered-meatloaf cb-ddd-italian-sausage-mozzarella-stuffed-meatloaf cb-ddd-jalape-o-popper-meatloaf cb-ddd-diner-style-triple-meat-meatloaf cb-ddd-meatloaf-sandwich-with-spicy-onion-rings cb-ddd-memphis-style-dry-rub-ribs cb-ddd-texas-style-beef-ribs cb-ddd-st-louis-style-sticky-sweet-ribs cb-ddd-korean-inspired-bbq-ribs cb-ddd-oven-baked-sweet-smoky-ribs cb-ddd-spicy-nashville-hot-ribs cb-ddd-nashville-hot-chicken-sandwich cb-ddd-chicken-parmesan-hero cb-ddd-honey-garlic-chicken-wings cb-ddd-grilled-tequila-lime-chicken cb-ddd-buffalo-chicken-mac-n-cheese cb-ddd-crispy-korean-style-chicken-bites cb-ddd-crispy-korean-pork-belly-bowl cb-ddd-pulled-pork-sandwiches-with-carolina-slaw cb-ddd-pork-belly-reuben-with-russian-dressing cb-ddd-pork-pineapple-pickle-tacos cb-ddd-smoked-pork-chops-with-apple-chutney cb-ddd-spicy-pork-green-chili-burritos cb-ddd-diner-style-corned-beef-hash cb-ddd-fluffy-buttermilk-pancakes-with-vanilla-butter cb-ddd-sausage-gravy-biscuits cb-ddd-loaded-chorizo-breakfast-burritos cb-ddd-breakfast-burger-with-bacon-and-fried-egg cb-ddd-french-toast-with-maple-bacon cb-ddd-southern-shrimp-grits cb-ddd-tequila-lime-steak-tacos cb-ddd-loaded-ground-beef-tacos-with-queso cb-ddd-baja-beer-battered-fish-tacos cb-ddd-bbq-brisket-street-tacos cb-ddd-korean-pork-belly-tacos cb-ddd-breakfast-chorizo-tacos"],
+["2026-11-14","Good Eats, the full collection","ge-burger-of-the-gods ge-mini-man-burgers ge-corn-dogs ge-good-eats-meat-loaf ge-baked-meatballs ge-swedish-meatballs ge-pan-seared-rib-eye ge-pot-roast ge-braciole-tied-flank-steak ge-sirloin-steak ge-skirt-steak ge-strip-steak-with-pepper-cream-sauce ge-beef-paillard ge-beef-tenderloin-in-salt-crust ge-dry-aged-standing-rib-roast-with-sage-jus ge-sauerbraten ge-spicy-beef-kababs ge-steak-au-poivre ge-center-cut-tenderloin-roast ge-chain-of-bull-cheese-steaks ge-beef-carpaccio ge-stuffed-tenderloin ge-swiss-steak ge-chicken-fried-steak ge-country-style-steak ge-city-ham ge-country-ham ge-scrap-iron-chefs-bacon ge-sweet-and-sour-pork ge-stuffed-grilled-pork-chops ge-who-loves-ya-baby-back-ribs ge-pulled-pork ge-perfect-potstickers ge-slow-cooker-pepper-pork-chops ge-silence-of-the-leg-o-lamb ge-gyro-meat-with-tzatziki-sauce ge-barley-and-lamb-stew ge-fried-chicken ge-40-cloves-and-a-chicken ge-broiled-butterflied-chicken ge-chicken-kiev ge-curry-chicken-pot-pie ge-coq-au-vin ge-good-eats-roast-turkey ge-turkey-with-stuffing ge-turkey-piccata ge-deep-fried-turkey ge-mighty-duck ge-catfish-au-lait ge-chimney-tuna-loin ge-chips-and-fish ge-pan-fried-fish ge-striped-bass-in-salt-dome ge-the-frenchmans-bass ge-grilled-salmon-steaks ge-island-ceviche-and-pickled-onions ge-salmon-turnovers ge-smoked-salmon ge-broiled-salmon-with-abs-spice-pomade ge-macadamia-nut-crusted-mahi-mahi ge-baked-stuffed-flounder ge-oil-poached-flounder ge-clams-on-the-half-shell-with-fresh-mayonnaise ge-radonsky-for-the-new-millennium-clams ge-mojo-moulies-mussels ge-squid-vicious ge-stuffed-lobster ge-the-shrimp-cocktail ge-coconut-shrimp-with-peanut-sauce ge-garlic-shrimp-casserole ge-salt-roasted-shrimp ge-sushi-rice ge-california-roll ge-fish-roll-with-compound-butter ge-steamed-alaska-king-crab-claws ge-crab-cakes-or-fritters ge-baked-oysters-brownefeller ge-seared-scallops ge-scallops-on-the-half-shell ge-scallop-mousse ge-dry-fried-calamari ge-wet-fried-calamari ge-squid-stuffed-squid ge-big-cheese-squeeze ge-cuban-sandwich ge-pan-bagnat ge-bird-to-the-last-drop-vegetable-soup ge-clam-chowder ge-chicken-noodle-soup ge-french-onion-soup ge-leftover-baked-potato-soup ge-papaya-soup ge-squash-soup ge-garden-vegetable-soup ge-bulgur-gazpacho ge-grape-gazpacho ge-fresh-pasta ge-pasta-spaghetti ge-ravioli ge-tortellini ge-stove-top-mac-n-cheese ge-baked-macaroni-and-cheese ge-next-day-mac-and-cheese-toast ge-steamed-couscous ge-pizza-pizzas ge-ramen-shrimp-pouch ge-stone-fruit-pouches ge-red-snapper-en-papillote ge-salmon-fillet-en-papillote-with-julienne-vegetable ge-split-pea-burgers ge-fillet-o-fu ge-vegetable-curry ge-vegetarian-steamed-dumplings ge-abs-beefy-broth ge-chicken-stock ge-cheese-souffle ge-good-eats-court-bouillon ge-haggis ge-refrigerator-pie ge-pear-walnut-wontons ge-pressure-cooker-chili ge-pad-thai ge-instant-pancake-mix ge-pancakes ge-basic-waffle ge-chocolate-waffle ge-pecan-sour-cream-waffles ge-sweet-potato-waffles ge-southern-biscuits ge-cr-pes ge-cr-pe-quiche-lorraine ge-cr-pes-suzette ge-scrambled-eggs-unscrambled ge-omelet ge-omelet-for-a-crowd ge-eggs-over-easy ge-poached-egg-tips ge-frittata ge-blueberry-muffins ge-english-muffins ge-overnight-oatmeal ge-steel-cut-oatmeal ge-breakfast-sausage ge-italian-sausage ge-fresh-yogurt ge-lemon-ginger-frozen-yogurt ge-10-minute-apple-sauce ge-cheese-grits ge-french-toast ge-savory-polenta ge-turkey-re-hash ge-overnight-cinnamon-rolls ge-very-basic-bread ge-pumpkin-bread ge-scones ge-basic-cooked-wheat-berries ge-olive-loaf ge-corn-tortillas ge-baked-barley ge-barley-bread ge-overnight-monkey-bread ge-bruschetta ge-fondue-vudu ge-welsh-rarebit ge-mango-chutney ge-spicy-pineapple-slices ge-abs-b-bs ge-firecrackers ge-hurry-curry-cauliflower ge-kinda-sorta-sours ge-pickled-beets ge-summer-fruits ge-4-pepper-deviled-eggs ge-pickled-okra ge-fromage-fort-cheese ge-plain-brown-popper-popcorn ge-savory-herb-popcorn ge-perfect-popcorn ge-slacker-jacks ge-brown-rice-crispy-bar ge-granola ge-granola-bars ge-parmesan-crisps ge-protein-bars ge-beef-jerky ge-lime-tortilla-chips ge-bacon-vinaigrette-with-grilled-radicchio ge-hail-caesar-salad ge-no-guilt-caesar ge-parsley-salad ge-marinated-crab-salad ge-flounder-fish-salad ge-seaside-squid-salad ge-artichoke-pasta-salad ge-its-a-wonderful-waldorf ge-ma-maes-congealed-christmas-salad ge-cold-fashioned-potato-salad ge-tbl-panzella ge-brown-rice-salad ge-hot-melon-salad ge-fruit-salad-with-vanilla-dressing ge-barley-salad ge-honey-mustard-dressing ge-million-island-dressing ge-veni-vedi-vinaigrette ge-wheat-berry-tapanade ge-broiled-chokes ge-black-bean-salad ge-the-once-and-future-beans ge-beet-slaw ge-beet-green-gratin ge-glazed-baby-beets ge-broccoli-casserole ge-home-of-the-braise ge-shred-head-butter-and-bread ge-asian-slaw ge-coleslaw ge-marinated-slaw ge-sauerkraut ge-carrot-slaw ge-glazed-carrots ge-better-than-grannies-creamed-corn ge-creamed-corn-cornbread ge-sweet-corn-bread-pudding ge-baba-ghannouj ge-eggplant-pasta ge-eggplant-steaks ge-vanilla-lime-pineapple-skewers ge-frozen-strawberries ge-vlads-very-garlicky-greens ge-mustard-green-gratin ge-pot-o-greens ge-lemon-sesame-glazed-greens ge-grilled-romaine ge-grilled-braised-leeks ge-leek-rings ge-mushroom-cr-pe-cake ge-the-fungal-saut ge-that-ol-cap-magic ge-okra-and-tomatoes ge-wet-fried-okra ge-dry-fried-okra ge-citrus-marinated-olives ge-green-peas-with-cheese-and-herbs ge-vanilla-poached-pears ge-the-baked-potato ge-mashers-mashed-potatoes ge-potato-portobello-gratin ge-potato-roesti ge-perfect-fingerling-potatoes ge-sweet-potato-pie ge-chipotle-smashed-sweet-potatoes ge-fried-plantains ge-rice-pilaf ge-mushroom-wheat-berry-pilaf ge-wild-mushroom-and-asparagus-risotto ge-baked-brown-rice ge-curried-split-pea-soup ge-leek-potato-soup ge-cheese-soup ge-oyster-soup ge-butternut-squash-dumplings-with-brown-sugar-and-sage ge-stuffed-squash ge-stuffed-tomatoes ge-avocado-compound-butter ge-compound-butter ge-honey-butter ge-raymond-burre-blanc ge-ghee ge-clotted-cream ge-chicken-liver-mousse ge-guacamole ge-hot-spinach-and-artichoke-dip ge-onion-dip-from-scratch ge-gravy-from-roast-drippings ge-hollandaise ge-tomato-sauce ge-pantry-friendly-tomato-sauce ge-sawmill-gravy ge-spicy-pineapple-sauce ge-sweet-and-sour-dessert-sauce ge-tarragon-yogurt-sauce ge-tart-cranberry-dipping-sauce ge-turbo-hummus ge-white-roux ge-horseradish-cream-sauce ge-spiced-blueberry-jammin ge-in-a-cranberry-jam ge-mayonnaise ge-party-mayonnaise ge-herb-oil ge-roasted-vegetable-spread ge-salsa ge-tarragon-chive-vinegar ge-curry-powder-blend ge-herb-spread ge-yogurt-cheese ge-cashew-sauce ge-pistachio-mixed-herb-pesto ge-abs-chili-powder ge-tapenade ge-angel-food-cake ge-aunt-vernas-orange-cake ge-carrot-cake ge-free-range-fruitcake ge-funnel-cake ge-gold-cake ge-lemon-curd ge-pineapple-upside-down-cornmeal-cake ge-savory-cheesecake ge-shortcake ge-sour-cream-cheesecake ge-toffee-lace-cups ge-yeast-doughnuts ge-doughnut-glaze ge-chocolate-doughnut-glaze ge-individual-peach-upside-down-cake ge-avocado-buttercream-frosting ge-cream-cheese-frosting ge-ganache ge-ganache-frosting ge-buttercream ge-writing-chocolate ge-royal-icing ge-chocolate-covered-nutty-coconut-balls-from-the-transcript-not-foodtv-com ge-chocolate-lava-muffins ge-chocolate-mousse ge-cocoa-brownies ge-moo-less-chocolate-pie ge-chocolate-taffy ge-instant-chocolate-pudding-mix ge-chocolate-pudding ge-chocolate-peppermint-pinwheel-cookies ge-chocolate-fudge ge-chocolate-truffles ge-individual-berry-crisps ge-rhubarb-peach-cobbler ge-blackberry-grunt ge-the-chewy ge-the-puffy ge-the-thin ge-sugar-cookies ge-cinnamon-cherry-heart ge-panna-cotta-brain-with-cranberry-glaze ge-sparkling-gingered-face ge-spooky-edible-eyes ge-baker-baker-oatmeal-filled-apples ge-banana-splitsville ge-bananas-foster ge-fruit-tart ge-honey-plums ge-macerated-strawberries ge-dried-pear-and-fig-compote ge-strawberry-pudding ge-toasty-coconut-macaroons ge-pistachio-fruit-balls ge-grilled-peach-melba ge-vanilla-ice-cream ge-serious-vanilla-ice-cream ge-chocolate-ice-cream ge-mint-chip-ice-cream ge-banana-ice-cream ge-avocado-ice-cream ge-burned-peach-ice-cream ge-eggnog-ice-cream ge-key-lime-sorbet ge-melon-sorbet ge-coffee-granita ge-cr-me-brulee ge-good-eats-fudgepops ge-black-pepper-mango-sorbet ge-pie-crust ge-macadamia-nut-crust ge-lemon-meringue-pie ge-no-pan-pear-pie ge-pocket-pies ge-acid-jellies ge-cherry-couscous-pudding ge-cocoa-whipped-cream ge-flandango ge-indian-rice-pudding ge-peanut-brittle ge-peanut-butter-fudge ge-sweet-or-savory-pate-a-choux ge-tapioca-pudding ge-vanilla-sugar ge-overnight-citrus-ginger-ring ge-cocoa-syrup ge-sweet-tea ge-tall-tangy-tofu-thangy ge-good-brew-beer ge-eggnog ge-daiquiri ge-abs-martini ge-mint-julep ge-barley-water ge-pepper-vodka ge-hot-cocoa ge-perfect-cup-of-tea"],
+["2026-11-14","Steaks, chili and fish sticks","ribeye-cd-garlicbutter ribeye-cd-panseared ribeye-cd-reversesear ribeye-cd-redwine ribeye-cd-mushroomcream ribeye-cd-butterbasted ribeye-cd-tacos ribeye-cd-coffee ribeye-cd-soyginger ribeye-cd-tapenade ribeye-cd-salad ribeye-cd-chimichurri entree-flanksteak-corn entree-marinatedflank entree-carneasadanachos chili-cookingclassy chili-reedrummond chili-fitfoodie chili-bakerbynature entree-fishsticks"]
+];
+var APP_V=UPDATES[0].v;
+// The browse-style home. false = only people using ?home=new see it.
+var FLIX_LIVE=false;
+var FLIX=/[?&]home=new\b/.test(location.search)||(FLIX_LIVE&&!/[?&]home=classic\b/.test(location.search));
+
+var _byId=null;
+function itemMap(){if(!_byId){_byId={};allSearchItems().forEach(function(x){if(!_byId[x.id])_byId[x.id]=x})}return _byId}
+function pickIds(s){var m=itemMap(),seen={};return (typeof s==='string'?s.split(' '):s).map(function(id){return m[id]}).filter(function(x){if(!x||seen[x.id])return false;seen[x.id]=1;return true})}
+function tabItems(sec,tab){var out=[];(SECTIONS[sec]?SECTIONS[sec].tabs:[]).forEach(function(t){if(!tab||t.key===tab)out=out.concat(t.items())});return pickIds(out.map(function(x){return x.id}))}
+function shuffled(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
+function photosFirst(a){return a.filter(function(x){return imgFor(x.id)}).concat(a.filter(function(x){return !imgFor(x.id)}))}
+function niceDate(d){var p=d.split('-');return ['January','February','March','April','May','June','July','August','September','October','November','December'][p[1]-1]+' '+(+p[2])+', '+p[0]}
+
+// ---- newly added ----
+var _batches=null;
+function addedBatches(){
+  if(_batches) return _batches;
+  var known={},m=itemMap();ADDED.forEach(function(b){b[2].split(' ').forEach(function(id){known[id]=1})});
+  var fresh=Object.keys(m).filter(function(id){return !known[id]&&FIRST_IDS.indexOf(id)<0});
+  _batches=(fresh.length?[[UPDATES[0].d,'Just in',pickIds(fresh)]]:[]).concat(ADDED.map(function(b){return [b[0],b[1],pickIds(b[2])]})).filter(function(b){return b[2].length});
+  return _batches;
+}
+var FIRST_IDS='bis-classic bis-paula blue bread:ka-ww-sandwich bread:tpl-ww-sourdough-sandwich bread:adapted-100ww-sourdough bread:adapted-ww-noknead bread:challah-atk bread:focaccia-nosrat bread:brioche-ka bread:buns-ka bread:rolls-ka corn muffin-blueberry-ka bread:tpl-ww-pita bread:bagels-reinhart pan pan-regular waffle-buttermilk-ka waffle-belgian-ka pizza sauce-nocook-atk sauce-nocook-reinhart sauce-bianco nood pasta ftor ctor pie bf-shakshuka bf-eggpockets bf-baconpizza bf-sheetpan bf-burritos bf-tatertots bf-churrotoast bf-blueberryrollups bf-taquitos bf-biscuitsgravy mp-avocadoegg mp-koreanbeefrice mp-skinnykoreanbeef mp-beefspinachlomein mp-burritobowl mp-eggrollbowl mp-teriyakibeef mp-beefstroganoff mp-beefcasserole mp-salisbury mp-steakhummus mp-fajitas mp-sausageveg mp-salmonsheet mp-teriyakichicken mp-chickenquinoa mp-grainbowls mp-chipotlebowl mp-sesamenoodle mp-chickpeasalad mp-pbj mp-pizzalunchable entree-mongolian-beef entree-beef-broccoli entree-sesame-beef entree-orange-beef entree-kungpao-beef entree-hunan-beef entree-meatloaf entree-sloppyjoes entree-chickenfriedsteak entree-ribeye-country-fried entree-salisburysteak entree-smashburgers entree-beefwellington entree-lasagna entree-spaghettibolognese entree-steakalfredo entree-steakgorgonzola entree-mushroomsteakpasta entree-cajunsteakpasta entree-carneasada entree-steakfajitas entree-quesadillas entree-empanadas entree-beefenchiladas entree-phillycheesesteak copycat-steakgorgonzola copycat-longhornchicken copycat-alicesprings copycat-mongolianbeef copycat-chipotlesteak card-double-smash card-oklahoma-onion card-burgerblends-1 card-burgerblends-2 entree-sausagemeatloaf entree-general-tso entree-orange-chicken entree-sesame-chicken entree-kungpao-chicken entree-teriyaki-chicken entree-chickenpotpie entree-chickenparm entree-chickenfajitas entree-chickenenchiladas copycat-chickenmadeira copycat-louisianachicken copycat-lettucewraps copycat-orangechicken copycat-adobochicken copycat-chickendumplings card-sausage-chicken card-sausage-turkey entree-carbonara card-sausage-breakfast card-sausage-sweet-italian card-sausage-hot-italian card-sausage-chorizo entree-lobsterrolls entree-fried-rice entree-mushroomrisotto entree-mexicanrice card-tallow-fries card-ghee-wedges card-olive-roast card-smashed-potatoes card-garlic-butter-potatoes card-sweet-potato-fries card-vegseas-5 card-vegseas-1 card-vegseas-2 card-vegseas-3 card-vegseas-4 card-vegseas-6 card-pickles-1 card-pickles-2 card-pickles-3 card-pickles-4 card-pickles-5 card-pickles-6 side-teds-pickles card-soupbases-1 card-soupbases-2 card-soupbases-3 card-soupbases-4 card-soupbases-5 card-soupbases-6 card-broths-1 card-broths-2 card-broths-3 card-broths-4 card-broths-5 card-broths-6 card-peppercorn card-mushroom-sauce card-garlic-butter-steak card-chimichurri card-blue-cheese card-red-wine-shallot card-steaksauce2-2 card-steaksauce2-3 card-steaksauce2-4 card-steaksauce2-5 card-steaksauce2-6 sauce-bbq-kc sauce-bbq-carolina sauce-bbq-stlouis sauce-bbq-honey sauce-bbq-hawaiian sauce-bbq-maplebourbon card-bbq-kc card-bbq-carolina card-bbq-scmustard card-bbq-alabama card-bbq-texas card-bbq-memphis sauce-gravy-pan sauce-gravy-mushroom sauce-aujus sauce-demiglace gravy card-gravies-1 card-gravies-2 card-gravies-3 card-gravies-4 card-gravies-5 card-gravies-6 sauce-conant sauce-alfredo-cream sauce-hazan sauce-simmered-marinara sauce-alfredo sauce-vodka sauce-tomatocream sauce-mushroomcream sauce-garlicbutter sauce-trufflecream card-pesto-1 card-pesto-2 card-pesto-3 card-pesto-4 card-pesto-5 card-pesto-6 card-pizzasauce-1 card-pizzasauce-2 card-pizzasauce-3 card-pizzasauce-5 card-pizzasauce-6 card-italiantomato-1 card-italiantomato-2 card-italiantomato-3 card-italiantomato-4 card-italiantomato-5 card-italiantomato-6 card-bistro-1 card-bistro-2 card-bistro-3 card-bistro-4 card-bistro-5 card-bistro-6 card-mother-1 card-mother-2 card-mother-3 card-mother-4 card-mother-5 card-mother-6 sauce-sweetandsour sauce-generaltso sauce-orangesauce sauce-kungpao card-dumpling-sauce card-peanut-sauce card-sweet-chili card-nuoc-cham card-ssamjang card-ginger-scallion card-stirfry2-1 card-stirfry2-2 card-stirfry2-3 card-stirfry2-4 card-stirfry2-5 card-stirfry2-6 card-stirfry1-1 card-stirfry1-2 card-stirfry1-3 card-stirfry1-4 card-stirfry1-5 card-stirfry1-6 sauce-queso sauce-salsaroja sauce-pico card-salsa-roja card-salsa-verde card-pico card-roasted-salsa card-salsa-macha card-pineapple-habanero card-cremas-1 card-cremas-2 card-cremas-3 card-cremas-4 card-cremas-5 card-mexsauce-1 card-mexsauce-2 card-mexsauce-3 card-mexsauce-4 card-mexsauce-5 card-mexsauce-6 card-mideast-1 card-mideast-2 card-mideast-3 card-mideast-4 card-mideast-5 card-mideast-6 card-mar-mojo card-mar-jerk card-caribbean-4 card-caribbean-5 card-caribbean-6 card-wings-1 card-wings-2 card-wings-3 card-wings-4 card-wings-5 card-wings-6 card-condiments-5 card-condiments-6 card-seafood-1 card-seafood-2 card-breaddips-1 card-breaddips-2 card-breaddips-3 card-breaddips-4 card-breaddips-5 card-breaddips-6 card-dips-1 card-dips-2 card-dips-3 card-dips-4 card-dips-5 card-dips-6 card-butters-1 card-butters-2 card-butters-3 card-butters-4 card-butters-5 card-butters-6 sauce-ketchup card-condiments-1 card-condiments-2 card-condiments-3 card-condiments-4 card-beefmar-1 card-beefmar-2 card-beefmar-3 card-beefmar-4 card-beefmar-5 card-beefmar-6 card-mar-italian card-mar-adobo card-mar-thai card-mar-tandoori card-chickenmar-1 card-chickenmar-2 card-chickenmar-3 card-chickenmar-4 card-chickenmar-5 card-chickenmar-6 card-porkmar-2 card-porkmar-3 card-porkmar-4 card-porkmar-5 card-porkmar-6 card-seafood-3 card-seafood-4 card-seafood-5 card-seafood-6 card-rub-brisket card-rub-porkrib card-rub-pulledpork card-rub-chicken card-rub-sweetheat card-rub-coffee card-seasblends-1 card-seasblends-2 card-seasblends-3 card-seasblends-4 card-seasblends-5 card-seasblends-6 card-restfry-1 card-restfry-2 card-restfry-3 card-restfry-4 card-restfry-5 card-restfry-6 card-fryseas-1 card-fryseas-3 card-fryseas-4 card-fryseas-5 card-fryseas-6 card-breakfastseas-2 card-breakfastseas-3 card-breakfastseas-4 card-breakfastseas-5 card-dessertsauce-1 card-dessertsauce-2 card-dessertsauce-3 card-dessertsauce-4 card-dessertsauce-5 card-dessertsauce-6 card-fruitsauce-1 card-fruitsauce-2 card-fruitsauce-3 card-fruitsauce-4 card-fruitsauce-5 card-fruitsauce-6 pie-apple pie-cherry pie-pecan pie-keylime pie-lemonmeringue cc-cookies oatmeal-raisin snickerdoodle-ka pb-cookies-ka cp:bianco cp:robertas cp:lucali cp:gemignani gf-biscuits gf-bread card-panjus-2 card-panjus-3 card-queso3-1 card-queso3-2 card-queso3-3 side-teds-halfsour entree-countryfriedribeye'.split(' ');
+var _isNew=null;
+function isNew(id){
+  if(!_isNew){_isNew={};var cut=Date.now()-30*864e5;addedBatches().forEach(function(b){if(new Date(b[0]+'T12:00:00').getTime()>cut)b[2].forEach(function(x){_isNew[x.id]=1})})}
+  return !!_isNew[id];
+}
+// Takes turns between the newest batches so one big batch can't fill the row. Dog food stays out of the people-food row.
+function newMix(n){
+  var bs=addedBatches().slice(0,6).map(function(b){return photosFirst(shuffled(b[2].filter(function(x){return x.id.indexOf('dog-')!==0})))}),out=[];
+  for(var i=0;out.length<n&&i<60;i++) bs.forEach(function(b){if(b[i]&&out.length<n)out.push(b[i])});
+  return out;
+}
+
+// ---- cards and rails ----
+var STAR='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 17.3l-5.4 3.2 1.4-6.1-4.7-4.1 6.2-.5L12 4l2.5 5.8 6.2.5-4.7 4.1 1.4 6.1z"/></svg>';
+function rcard(it,o){
+  o=o||{};
+  var c=document.createElement('div'),im=imgFor(it.id),name=o.name||it.label;c.className='rcard';
+  c.innerHTML=(o.rank?'<span class="rrank" aria-hidden="true">'+o.rank+'</span>':'')+'<button type="button" class="go"><span class="rpic">'+(im?'<img loading="lazy" decoding="async" alt="" src="'+esc(im)+'">':'<span class="ph0">'+iconSvg('pan',44)+'</span>')+(isNew(it.id)?'<span class="rnew">New</span>':'')+'</span><span class="rcap">'+esc(name)+'</span></button><button type="button" class="rstar" aria-label="Save '+esc(name)+'" aria-pressed="'+isFavorited(it.id)+'">'+STAR+'</button>';
+  c.querySelector('.go').addEventListener('click',function(){openRecipe(it)});
+  c.querySelector('.rstar').addEventListener('click',function(){var on=toggleFavorite(it.id);this.setAttribute('aria-pressed',on);if(FLIX)drawMine()});
+  return c;
+}
+function railRow(title,items,o){
+  o=o||{};if(!items.length) return null;
+  var s=document.createElement('section'),h=document.createElement('div'),r=document.createElement('div');
+  h.className='rowhead';h.innerHTML='<div><h2>'+esc(title)+'</h2>'+(o.tag?'<p>'+esc(o.tag)+'</p>':'')+'</div>';
+  if(o.all){var b=document.createElement('button');b.type='button';b.textContent='See all';b.setAttribute('aria-label','See all: '+title);b.addEventListener('click',o.all);h.appendChild(b)}
+  r.className='rail'+(o.big?' big':'')+(o.ranked?' ranked':'');
+  items.slice(0,o.limit||24).forEach(function(it,i){r.appendChild(rcard(it,{rank:o.ranked?i+1:0}))});
+  r.addEventListener('scroll',function(){if(r.offsetParent)r._x=r.scrollLeft},{passive:true});
+  s.appendChild(h);s.appendChild(r);return s;
+}
+function goSec(sec,tab){return function(){navigate({screen:'section',section:sec,tab:tab||SECTIONS[sec].tabs[0].key})}}
+
+// ---- What's New screen ----
+function renderNew(){
+  var box=$('newList');box.innerHTML='';
+  UPDATES.slice(0,6).forEach(function(u){
+    var d=document.createElement('div');d.className='upd';
+    d.innerHTML='<time datetime="'+u.d+'">'+niceDate(u.d)+'</time><b>'+esc(u.t)+'</b><ul>'+u.n.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
+    box.appendChild(d);
+  });
+  addedBatches().forEach(function(b){
+    var all=b[2],s=railRow(b[1],photosFirst(all),{tag:niceDate(b[0])+', '+all.length+(all.length===1?' recipe':' recipes'),limit:20});
+    if(all.length>20){
+      var m=document.createElement('button');m.type='button';m.textContent='Show all '+all.length;
+      m.addEventListener('click',function(){var r=s.querySelector('.rail');photosFirst(all).slice(20).forEach(function(it){r.appendChild(rcard(it))});m.remove()});
+      s.querySelector('.rowhead').appendChild(m);
+    }
+    box.appendChild(s);
+  });
+  markSeen();
+}
+$('newBack').addEventListener('click',function(){if(history.length>1)history.back();else navigate({screen:'home'})});
+
+// ---- notices ----
+function notice(title,text,yes,onYes,no,onNo){
+  var old=document.querySelector('.notice');if(old)old.remove();
+  var n=document.createElement('div');n.className='notice';n.setAttribute('role','status');
+  n.innerHTML='<b>'+esc(title)+'</b><p>'+esc(text)+'</p><div><button type="button" class="no">'+esc(no)+'</button><button type="button" class="yes">'+esc(yes)+'</button></div>';
+  n.querySelector('.yes').addEventListener('click',function(){n.remove();onYes()});
+  n.querySelector('.no').addEventListener('click',function(){n.remove();if(onNo)onNo()});
+  document.body.appendChild(n);
+}
+function markSeen(){try{localStorage.setItem('rb_seen',APP_V)}catch(e){}}
+function whatsNewNotice(){
+  var seen=null,used=false;
+  try{seen=localStorage.getItem('rb_seen');used=!!(localStorage.getItem('bk_recents')||localStorage.getItem('bk_favorites')||localStorage.getItem('bk_r'))}catch(e){return}
+  if(seen===APP_V) return;
+  if(!seen&&!used){markSeen();return} // first visit ever: everything is new, so say nothing
+  if(parseHash().screen==='new') return;
+  notice('The Recipe Bench was updated',UPDATES[0].s,'See what’s new',function(){navigate({screen:'new'})},'Close',markSeen);
+}
+var _asked=null;
+function checkForUpdate(){
+  if(document.hidden||location.protocol.indexOf('http')!==0||!window.fetch) return;
+  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+    if(!j||!j.v||j.v===APP_V||j.v<APP_V||j.v===_asked) return;
+    _asked=j.v;
+    notice('A new version is ready',j.s||'Update to get the latest recipes and fixes.','Update now',function(){
+      var q=new URLSearchParams(location.search);q.set('v',j.v);
+      location.replace(location.pathname+'?'+q.toString()+location.hash);
+    },'Later');
+  }).catch(function(){});
+}
+document.addEventListener('visibilitychange',checkForUpdate);
+setInterval(checkForUpdate,10*60*1000);
+
+// ---- browse-style home ----
+var HEROES=[
+ ['entree-beefwellington','Tender beef wrapped in pastry. Save it for a night when you have a few hours.'],
+ ['ribeye-cd-butterbasted','A hot pan, garlic, rosemary and a lot of butter spooned over the top.'],
+ ['entree-lasagna','Slow-cooked meat sauce, layered and baked until it bubbles.'],
+ ['ir-02','Beef simmered low in Guinness until it falls apart.'],
+ ['entree-chickenpotpie','A creamy chicken filling under a golden crust.'],
+ ['gr-101','Crisp griddled tacos full of birria.'],
+ ['ge-overnight-cinnamon-rolls','Make them tonight and bake them in the morning.'],
+ ['card-oklahoma-onion','Thin onions smashed right into the beef.'],
+ ['ir-54','Beer-battered fish with proper chips.'],
+ ['entree-general-tso','Crisp chicken in a sweet, spicy sauce. No delivery fee.'],
+ ['gr-132','Shrimp and noodles, hot off the griddle.']
+];
+var XMAS_HEROES=[['ge-good-eats-roast-turkey','Alton Brown’s brined roast turkey. The bird behind a lot of holiday dinners.'],HEROES[0],HEROES[6],['ir-74','Layers of cake, custard and cream. Make it ahead and let it chill.']];
+var TEN='ribeye-cd-garlicbutter bis-classic entree-lasagna entree-smashburgers entree-chickenpotpie cc-cookies ir-02 gr-101 entree-general-tso ge-baked-macaroni-and-cheese';
+var SHELVES=[
+ ['Dinner in a hurry','30 minutes or less of cooking time. Chopping is extra.','mp-koreanbeefrice entree-orange-chicken ir-53 mp-fajitas entree-phillycheesesteak mp-teriyakibeef entree-sloppyjoes entree-kungpao-chicken mp-salmonsheet mp-eggrollbowl ir-56 entree-fishsticks chili-fitfoodie entree-chickenfajitas ge-chicken-fried-steak ge-macadamia-nut-crusted-mahi-mahi'],
+ ['Five ingredients or fewer','Short lists for a long day.','gr-041 ge-40-cloves-and-a-chicken gr-045 gr-061 entree-turkeylegs gr-166 ribeye-cd-reversesear gr-144 gr-162 gr-089 ge-pan-seared-rib-eye gr-074 gr-081 gr-170 gr-092 cb-rc-2-ingredient-fudge'],
+ ['Low and slow','Weekend cooking. Most of the work is waiting.','ir-02 ge-pot-roast ge-pulled-pork ir-06 chili-cookingclassy ow-beef-a-la-mode entree-lasagna ir-11 ge-who-loves-ya-baby-back-ribs ow-cormarye ir-09 ir-13 chili-bakerbynature ge-swiss-steak ir-01 ge-coq-au-vin',{big:1}],
+ ['Takeout, made at home','Your favorite order without the drive.','entree-general-tso entree-beef-broccoli gr-132 entree-fried-rice entree-orange-chicken gr-137 entree-mongolian-beef gr-133 gr-130 entree-sesame-chicken gr-127 ge-perfect-potstickers entree-kungpao-chicken gr-126 ge-pad-thai entree-teriyaki-chicken',{sec:['intl','chinese']}],
+ ['Restaurant copycats','The dishes you order every time.','copycat-steakgorgonzola copycat-longhornchicken copycat-alicesprings copycat-orangechicken copycat-chickenmadeira copycat-mongolianbeef copycat-chipotlesteak copycat-lettucewraps copycat-chickendumplings copycat-louisianachicken copycat-adobochicken',{sec:['copycat','restaurant']}],
+ ['Steak night','Pan, grill, oven or griddle.','ribeye-cd-butterbasted ribeye-cd-panseared gr-041 ribeye-cd-mushroomcream entree-countryfriedribeye ge-steak-au-poivre ribeye-cd-coffee entree-marinatedflank gr-043 ribeye-cd-redwine gr-047 ribeye-cd-soyginger gr-042 entree-flanksteak-corn ribeye-cd-reversesear',{big:1,sec:['entrees','beef']}],
+ ['Burgers and melts','Smashed, stacked and stuffed.','entree-smashburgers card-oklahoma-onion gr-024 gr-036 gr-030 ge-burger-of-the-gods gr-040 ir-60 gr-028 gr-038 gr-033 gr-029 card-double-smash gr-039 gr-032',{sec:['griddle','burgers']}],
+ ['Tacos and more','Tortillas required.','gr-101 ribeye-cd-tacos gr-105 entree-beefenchiladas gr-102 entree-carneasada gr-107 entree-chickenenchiladas gr-113 entree-carneasadanachos gr-108 entree-quesadillas gr-118 gr-117 entree-empanadas gr-106',{sec:['intl','mexican'],id:'tacos'}],
+ ['Italian night','Pasta, red sauce and good bread.','entree-spaghettibolognese entree-lasagna entree-carbonara bread:focaccia-nosrat entree-chickenparm entree-mushroomrisotto entree-steakalfredo ow-cappelletti entree-mushroomsteakpasta pizza ge-baked-meatballs ge-ravioli pasta gr-152',{sec:['intl','italian']}],
+ ['Comfort food','For when the day was long.','entree-chickenpotpie entree-meatloaf copycat-chickendumplings ge-baked-macaroni-and-cheese ir-03 entree-salisburysteak ge-fried-chicken entree-ribeye-country-fried ge-french-onion-soup mp-beefstroganoff ir-04 ge-chicken-noodle-soup gr-144 bf-biscuitsgravy',{big:1}],
+ ['Breakfast worth getting up for','Sweet, savory and make-ahead.','bf-biscuitsgravy gr-014 ge-overnight-cinnamon-rolls bf-shakshuka gr-006 ir-15 waffle-belgian-ka bf-baconpizza gr-012 pan bf-churrotoast gr-020 bf-burritos muffin-blueberry-ka gr-013',{sec:['breakfast','all']}],
+ ['From the oven','Biscuits, rolls and loaves.','bis-classic bread:challah-atk ir-37 bread:brioche-ka ow-parker-house-rolls bis-hoffman bread:focaccia-nosrat ir-50 bread:rolls-ka bread:bagels-reinhart ir-41 blue ge-pumpkin-bread corn bis-paula',{sec:['baking','breads']}],
+ ['Fish and seafood','From quick shrimp to chowder.','ir-54 gr-167 entree-lobsterrolls gr-161 ir-31 gr-170 ge-crab-cakes-or-fritters gr-105 ow-fish-chowder gr-168 ge-coconut-shrimp-with-peanut-sauce gr-164 ir-53 gr-169',{sec:['goodeats','fish']}],
+ ['Game day','Finger food for a crowd.','gr-075 entree-carneasadanachos card-queso3-1 gr-074 gr-184 ir-58 gr-158 gr-114 ge-corn-dogs gr-156 ir-57 card-pico card-cremas-5 cb-rc-ooey-gooey-chex-mix gr-115'],
+ ['Cookies, pies and cake','Save room.','cc-cookies pie-apple ge-cocoa-brownies ir-65 snickerdoodle-ka pie-keylime ge-sour-cream-cheesecake ow-victoria-sandwiches pie-pecan ge-chocolate-lava-muffins ir-68 pb-cookies-ka ge-carrot-cake pie-cherry ow-doughnuts',{big:1,sec:['desserts','cookies']}],
+ ['Soup weather','A pot of something warm.','ge-french-onion-soup ir-33 ge-clam-chowder ow-zuppa-fagiuoli ir-31 ge-chicken-noodle-soup gf-c09 ir-35 ow-gumbo-randolph gf-c12 ir-32 ge-squash-soup gf-c04 ir-30',{sec:['irish','soups'],id:'soup'}],
+ ['Dinner from another century','Ancient Rome to Victorian England, from real old cookbooks.',null,{sec:['oldworld','rome'],from:['oldworld']}],
+ ['Irish kitchen','Stews, soda bread and pub food.',null,{sec:['irish','mains'],from:['irish'],id:'irish'}],
+ ['Cook once, eat all week','Meals that pack well.',null,{sec:['mealprep','all'],from:['mealprep','all']}],
+ ['Easy on the stomach','From the Gut-Friendly section.',null,{sec:['gutfriendly','dinners'],from:['gutfriendly']}],
+ ['Sauces that save dinner','Good on steak, chicken or whatever is left over.',null,{sec:['sauces','steak'],from:['sauces','steak']}],
+ ['On the side','Potatoes, vegetables and pickles.',null,{sec:['sides','potatoes'],from:['sides']}],
+ ['Something for the dog','Read the Dog Food guide first. Portions matter.',null,{sec:['dogfood','beef'],from:['dogfood']}]
+];
+var BILLS=[
+ ['griddle','breakfast','gr-041','Fire up the griddle','200 recipes for a Blackstone or any flat top.','Open Griddle'],
+ ['goodeats','beef','ge-burger-of-the-gods','Good Eats','Alton Brown’s recipes, plus his tips for getting them right.','Open Good Eats'],
+ ['oldworld','rome','ow-cormarye','Cook like it’s 1390','Real dishes from old public-domain cookbooks, with modern steps.','Open Old World']
+];
+function shelfRow(s){
+  var o=s[3]||{},items=o.from?photosFirst(shuffled(tabItems(o.from[0],o.from[1]))):pickIds(s[2]);
+  return railRow(s[0],items,{tag:s[1],big:o.big,all:o.sec?goSec(o.sec[0],o.sec[1]):null});
+}
+function billboard(b){
+  if(!SECTIONS[b[0]]) return null;
+  var e=document.createElement('button'),im=imgFor(b[2]);e.type='button';e.className='fbill';
+  e.innerHTML=(im?'<img loading="lazy" alt="" src="'+esc(im)+'">':'')+'<span><b>'+esc(b[3])+'</b><i>'+esc(b[4])+'</i><u>'+esc(b[5])+' ›</u></span>';
+  e.addEventListener('click',goSec(b[0],b[1]));return e;
+}
+function drawMine(){
+  var box=$('flixMine');if(!box)return;box.innerHTML='';
+  var rec=[];try{rec=JSON.parse(localStorage.getItem('bk_recents')||'[]')}catch(e){}
+  [railRow('Pick up where you left off',pickIds(rec.map(function(r){return r.id}))),
+   railRow('Your saved recipes',pickIds(loadFavorites().slice().reverse()),{all:function(){navigate({screen:'saved'})}})].forEach(function(x){if(x)box.appendChild(x)});
+}
+function buildFlix(){
+  var box=$('flixRows'),now=new Date(),mo=now.getMonth(),day=now.getDate(),xmas=(mo===11&&day<=26)||(mo===10&&day>=27);
+  box.innerHTML='';
+  var pool=(xmas?XMAS_HEROES:HEROES).filter(function(h){return itemMap()[h[0]]&&imgFor(h[0])}),h=pool[Math.floor((now-now.getTimezoneOffset()*6e4)/864e5)%pool.length];
+  if(h){
+    var it=itemMap()[h[0]],e=document.createElement('section');e.className='fhero';
+    e.innerHTML='<img alt="" src="'+esc(imgFor(it.id))+'"><div><small>Today’s pick</small><h1>'+esc(it.label.split(' — ')[0].replace(/\s*\([^)]*\)/g,''))+'</h1><p>'+esc(h[1])+'</p><div class="fact"><button type="button" class="cook">Cook it</button><button type="button" class="keep"></button></div></div>';
+    var k=e.querySelector('.keep'),lab=function(){k.textContent=isFavorited(it.id)?'Saved':'Save for later'};lab();
+    e.querySelector('.cook').addEventListener('click',function(){openRecipe(it)});
+    k.addEventListener('click',function(){toggleFavorite(it.id);lab();drawMine()});box.appendChild(e);
+  }
+  var mine=document.createElement('div');mine.id='flixMine';box.appendChild(mine);drawMine();
+  var put=function(x){if(x)box.appendChild(x)};
+  put(railRow('Newly added',newMix(24),{tag:'The latest recipes on the bench.',all:function(){navigate({screen:'new'})}}));
+  if(xmas){
+    put(railRow('Christmas dinner',pickIds('ge-good-eats-roast-turkey entree-beefwellington ge-dry-aged-standing-rib-roast-with-sage-jus ge-city-ham ir-72 ir-75 side-stuffing-martha ge-mashers-mashed-potatoes sauce-turkey-gravy-dd card-vegseas-3 bread:rolls-ka ge-glazed-carrots pie-pecan'),{big:1,tag:'The big meal, from the roast to the pie.',all:goSec('holiday')}));
+    put(railRow('Christmas treats',tabItems('holiday','christmas'),{tag:'Cookies, candy and fudge.',all:goSec('holiday','christmas')}));
+  }
+  put(railRow('Ten to cook first',pickIds(TEN),{ranked:1,tag:'New here? Start with these.'}));
+  var first=[];if(now.getDay()===2)first.push('tacos');if(mo<2||mo>9)first.push('soup');if(mo===2)first.push('irish');
+  var lead=SHELVES.filter(function(s){return s[3]&&first.indexOf(s[3].id)>-1}),rest=shuffled(SHELVES.filter(function(s){return lead.indexOf(s)<0}));
+  var bills=shuffled(BILLS);
+  lead.concat(rest).forEach(function(s,i){put(shelfRow(s));if(i%7===2&&bills.length)put(billboard(bills.shift()))});
+}
+function flixSurprise(){
+  var p=tabItems('entrees').concat(tabItems('griddle'),tabItems('irish','mains')).filter(function(x){return imgFor(x.id)});
+  openRecipe(p[Math.floor(Math.random()*p.length)]);
+}
+(function(){
+  if(!FLIX) return;
+  document.documentElement.classList.add('flix');
+  var top=$('flixTop'),sb=document.querySelector('.searchbar'),sm=document.querySelector('.searchmode');
+  if(!FLIX_LIVE) top.insertAdjacentHTML('beforebegin','<div class="pvtag">Preview of the new home page</div>');
+  top.innerHTML='<div class="flixlogo"><b>The Recipe Bench</b><span id="flixCount"></span></div>';
+  top.appendChild(sb);if(sm)top.appendChild(sm);
+  var chips=document.createElement('div');chips.className='fchips';top.appendChild(chips);
+  [['Surprise me',flixSurprise],['What’s new',function(){navigate({screen:'new'})}],['All sections',function(){var y=$('menuHead').getBoundingClientRect().top+scrollY-190;window.scrollTo({top:y,behavior:'smooth'})}],['Holiday',goSec('holiday')],['Griddle',goSec('griddle')],['Good Eats',goSec('goodeats')],['Baking',goSec('baking')],['Tools',function(){navigate({screen:'tools'})}],['Recipe cards',function(){navigate({screen:'cards'})}]].forEach(function(c){
+    var b=document.createElement('button');b.type='button';b.textContent=c[0];b.addEventListener('click',c[1]);chips.appendChild(b)});
+  $('searchInput').addEventListener('input',function(){top.classList.toggle('searching',!!this.value.trim());window.scrollTo(0,0)});
+})();
+var _homeBefore=renderHome;
+renderHome=function(){
+  _homeBefore();
+  if(FLIX){
+    $('flixCount').textContent=Object.keys(itemMap()).length.toLocaleString()+' recipes';
+    if(!$('flixRows').children.length) buildFlix();
+    else drawMine();
+    requestAnimationFrame(function(){document.querySelectorAll('#flixRows .rail').forEach(function(r){if(r._x&&r.scrollLeft!==r._x)r.scrollLeft=r._x})});
+  }else{
+    var nr=$('newRow');if(!nr.children.length){var s=railRow('Newly added',newMix(20),{tag:'The latest recipes on the bench.',all:function(){navigate({screen:'new'})}});if(s)nr.appendChild(s)}
+  }
+};
+$('newLink').addEventListener('click',function(){navigate({screen:'new'})});
+if(parseHash().screen==='new')applyRoute({screen:'new'});
+setTimeout(function(){whatsNewNotice();checkForUpdate()},1200);
 
 if(parseHash().screen==='home'){renderHome()}
 </script>
