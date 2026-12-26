@@ -23,7 +23,7 @@ function grain() {
   return grainTile = c;
 }
 
-export function createBook({main, stage, body, head, go, onLeaf, layer, onLayout, paint, art, onZoom, onPinch, folio}) {
+export function createBook({main, stage, body, head, go, onLeaf, layer, onLayout, paint, art, onZoom, onPinch, folio, canTurn}) {
   const win = stage.querySelector('.b-window'), flow = stage.querySelector('.b-flow');
   const desk = make('b-desk'), left = make('b-paper'), right = make('b-paper'), hold = make('b-hold'), air = make('b-air');
   stage.prepend(desk); win.prepend(left, right); if (layer) flow.before(layer); win.append(hold); stage.append(air);
@@ -82,7 +82,11 @@ export function createBook({main, stage, body, head, go, onLeaf, layer, onLayout
     for (const i of body.querySelectorAll('img')) { const w = +i.getAttribute('width'), h = +i.getAttribute('height'); i.loading = 'eager'; if (!w || !h) continue; const k = Math.min(1, G.tw / w, Math.max(80, G.th - 2 * parseFloat(getComputedStyle(body).fontSize)) / h); i.style.width = Math.floor(w * k) + 'px'; i.style.height = Math.floor(h * k) + 'px'; }
     flow.style.transform = 'none'; if (layer) layer.style.transform = '';
     const at = win.getBoundingClientRect().left; let last = 0;
-    for (const e of [...flow.children, ...body.querySelectorAll('*')]) for (const r of e.getClientRects()) last = Math.max(last, Math.floor((r.left - at + 1) / G.pw));
+    const count = r => { if(r.width > .5 && r.height > .5) last = Math.max(last, Math.floor((r.left - at + 1) / G.pw)); };
+    const nodes=document.createTreeWalker(body,NodeFilter.SHOW_TEXT);let n;const range=document.createRange();
+    while((n=nodes.nextNode())){if(!n.data.trim())continue;range.selectNodeContents(n);for(const r of range.getClientRects())count(r)}
+    for(const e of body.querySelectorAll('img,svg,canvas,hr'))for(const r of e.getClientRects())count(r);
+    if(!head.hidden)for(const r of head.getClientRects())count(r);
     leaves = last + 1; stamp++; onLayout?.();
   }
   function place(k) { leaf = clamp(G.two ? k - k % 2 : k, 0, Math.max(0, G.two ? (leaves - 1) - (leaves - 1) % 2 : leaves - 1)); flow.style.transform = 'translate3d(' + -leaf * G.pw + 'px,0,0)'; if (layer) layer.style.transform = flow.style.transform; }
@@ -140,11 +144,11 @@ export function createBook({main, stage, body, head, go, onLeaf, layer, onLayout
   // The print of a page on its own, small and soft, for showing through from behind.
   const ghosts = new Map(); let idle;
   function haunt() {
-    clearTimeout(idle); if (!on || !G || calm.matches && !G) return;
+    clearTimeout(idle); if (!on || !G || calm.matches && !G || body.querySelectorAll('img').length>12) return;
     const want = [1, 2, -1, 0, 3, -2, 4, -3].map(d => leaf + d).filter(i => i >= 0 && i < leaves && !ghosts.has(i)), near = G.two ? [leaf - 1, leaf + 2] : [leaf + 1];
     if (!want.length) return;
     idle = setTimeout(() => {
-      if (!on || busy || grab) { haunt(); return; }
+      if (!on) return; if (canTurn && !canTurn()) { idle=setTimeout(haunt,350);return; } if (busy || grab) { haunt(); return; }
       const i = want[0], c = make(), k = G.dpr; try { G.dpr = 1; flat(() => snap(c, i, 'r', true)); } catch (e) { console.warn(e); } finally { G.dpr = k; }
       ghosts.set(i, c); for (const n of ghosts.keys()) if (Math.abs(n - leaf) > 8) ghosts.delete(n);
       if (near.includes(i)) dress(); haunt();
@@ -322,7 +326,7 @@ export function createBook({main, stage, body, head, go, onLeaf, layer, onLayout
   // Picture the page that is about to be lifted, before the text under it changes.
   function before(dir) { flat(() => before_(dir)); }
   function before_(dir) {
-    finish(); held = null; if (!on || !G || calm.matches || document.hidden || !start()) return;
+    finish(); held = null; if (!on || !G || calm.matches || document.hidden || body.querySelectorAll('img').length>12 || !start()) return;
     try { const [l, r] = pages(); if (dir > 0) { snap(A1, r, 'r'); if (l != null) snap(A3, l, 'l'); } else { if (l != null) snap(A2, l, 'l'); snap(A3, r, 'r'); } held = dir; } catch (e) { console.warn(e); }
   }
   function lift(back) { // the text underneath is already the new page
@@ -351,7 +355,7 @@ export function createBook({main, stage, body, head, go, onLeaf, layer, onLayout
   const edgeOf = dir => dir > 0 ? leaf + step() >= leaves : leaf === 0;
   function turn(dir, drag) { return flat(() => turn_(dir, drag)); }
   function turn_(dir, drag) {
-    if (!on || !G) return false; finish();
+    if (!on || !G || (canTurn && !canTurn())) return false; finish();
     if (edgeOf(dir)) { if (drag) return false; const n = meta.page + dir; if (n < 1 || n > meta.total) return false; landing = dir < 0 ? 'end' : ''; go(n); return true; }
     const was = leaf; before(dir); place(leaf + dir * step()); settle();
     if (!lift(() => flat(() => { place(was); settle(); }))) return !drag;
@@ -464,7 +468,7 @@ export function createBook({main, stage, body, head, go, onLeaf, layer, onLayout
   }, true);
 
   return {
-    get on() { return on; }, turn, before, show, reveal, refresh,
+    get on() { return on; }, turn, before, show, reveal, refresh, pause(){finish();held=null;grab=null;clearTimeout(idle);},
     use(v) { on = v; root.classList.toggle('book', v); if (!v) { finish(); held = null; clearTimeout(idle); for (const k of ['transform', 'width', 'height', 'right', 'bottom', 'transformOrigin', 'touchAction']) stage.style[k] = ''; flow.style.transform = ''; if (layer) layer.style.transform = ''; for (const t of body.querySelectorAll('.table')) t.style.fontSize = ''; for (const i of body.querySelectorAll('img')) i.style.width = i.style.height = ''; } },
     get stamp() { return stamp; }, get leaves() { return leaves; }, leavesOf(e) { return flat(() => { const r = e.getClientRects(); return r.length ? [pageOf(r[0]), pageOf(r[r.length - 1])] : null; }); },
     zoomTo, get zoom() { return zoom; }, flat, point, get two() { return !!G?.two; }, shows(r) { return flat(() => this.shows_(r)); }, shows_(r) { const q = r?.getClientRects()[0]; if (!q || !G) return false; const k = pageOf(q); return k >= leaf && k < leaf + step(); },
