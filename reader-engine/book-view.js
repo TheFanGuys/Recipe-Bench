@@ -79,10 +79,10 @@ export function createBook({main, stage, body, head, go, onLeaf, layer, onLayout
       t.style.fontSize = Math.max(6, Math.min(most, fit)) + 'px'; t.classList.toggle('wide', fit < 6);
     }
     // Pictures get their final size before they arrive, so the pages never reshuffle.
-    for (const i of body.querySelectorAll('img')) { const w = +i.getAttribute('width'), h = +i.getAttribute('height'); i.loading = 'eager'; if (!w || !h) continue; const k = Math.min(1, G.tw / w, Math.max(80, G.th - 7.5 * parseFloat(getComputedStyle(body).fontSize)) / h); i.style.width = Math.floor(w * k) + 'px'; i.style.height = Math.floor(h * k) + 'px'; }
+    for (const i of body.querySelectorAll('img')) { const w = +i.getAttribute('width'), h = +i.getAttribute('height'); i.loading = 'eager'; if (!w || !h) continue; const k = Math.min(1, G.tw / w, Math.max(80, G.th - 2 * parseFloat(getComputedStyle(body).fontSize)) / h); i.style.width = Math.floor(w * k) + 'px'; i.style.height = Math.floor(h * k) + 'px'; }
     flow.style.transform = 'none'; if (layer) layer.style.transform = '';
     const at = win.getBoundingClientRect().left; let last = 0;
-    for (const e of [...flow.children, ...body.children, ...[...body.children].flatMap(e => [...e.children].slice(-3))]) for (const r of e.getClientRects()) last = Math.max(last, Math.floor((r.left - at + 1) / G.pw));
+    for (const e of [...flow.children, ...body.querySelectorAll('*')]) for (const r of e.getClientRects()) last = Math.max(last, Math.floor((r.left - at + 1) / G.pw));
     leaves = last + 1; stamp++; onLayout?.();
   }
   function place(k) { leaf = clamp(G.two ? k - k % 2 : k, 0, Math.max(0, G.two ? (leaves - 1) - (leaves - 1) % 2 : leaves - 1)); flow.style.transform = 'translate3d(' + -leaf * G.pw + 'px,0,0)'; if (layer) layer.style.transform = flow.style.transform; }
