@@ -48,3 +48,96 @@
 .cb-promo-arrow{font-size:26px;color:var(--accent2)}
 @media(min-width:680px){.cb-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:360px){.bottomnav button{font-size:9px}.cb-cover{padding:12px 8px}}
+
+/* Library rails — swipeable like the main Recipe Bench shelves. */
+.cb-collection{min-width:0}
+.cb-rail-section{margin:22px 0 30px}
+.cb-rail-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.cb-rail-head h2{font:400 26px/1.05 Fraunces,Georgia,serif;margin:0}
+.cb-rail-head p{color:var(--muted);font-size:12px;margin:5px 0 0}
+.cb-arrows{display:flex;gap:6px}
+.cb-arrow{background:var(--card2);border:1px solid var(--line);color:var(--ink);width:34px;height:34px;border-radius:50%;font:22px/1 Georgia;cursor:pointer}
+.cb-grid.cb-rail{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(135px,40vw,192px);grid-template-columns:none;overflow-x:auto;gap:13px;padding:4px 1px 13px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#77634d transparent;overscroll-behavior-x:contain}
+.cb-rail .cb-book{scroll-snap-align:start}
+.cb-rail .cb-cover{box-shadow:inset 3px 0 #ffffff19,0 9px 14px #0005}
+.cb-grid-view .cb-rail{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(auto-fit,minmax(min(135px,44%),1fr));overflow:visible}
+.cb-grid-view .cb-rail-section:first-child:not(:last-child){display:none}
+.cb-grid-view .cb-arrows{display:none}
+.cb-progress{height:3px;width:100%;display:block;border-radius:99px;margin-top:6px;background:linear-gradient(to right,var(--accent) var(--progress),var(--card2) var(--progress))}
+.cb-rail .cb-open .cb-muted{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.cb-rail .cb-open strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cb-view-toggle{margin-left:auto}
+/* Real desk reading view: uninterrupted vertical cookbook pages, visible fixture and floating controls. */
+#screenCookbooks.cb-reading{padding:0 0 6px}
+.cb-reading>.topbar{margin:0;padding:9px 12px;position:sticky;top:0;z-index:24;background:#17120ef0;backdrop-filter:blur(14px)}
+.cb-reading>.cb-status{margin:0;padding:0 14px;background:#17120e}
+.cb-desk{position:relative;isolation:isolate;min-height:calc(100svh - 165px);overflow:hidden;padding:10px clamp(13px,4vw,30px) 28px;--cb-light-x:76%;--cb-bright:.94;--cb-warm:.55;--cb-ambient:.9;--cb-beam:.45;--cb-font:17px}
+.cb-room{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 85% 52% at var(--cb-light-x) 13%,rgba(242,204,142,var(--cb-beam)),transparent 82%),linear-gradient(0deg,#1b1614c0,#36291c25 50%,#16151680),url(reader-art/desk-real.webp) center/500px;filter:brightness(var(--cb-ambient))}
+.cb-desk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.cb-desk .cb-readhead{padding:0;color:#f4ebdc;min-width:0;flex:1}
+.cb-desk .cb-readhead h1{font:500 clamp(21px,5.1vw,34px)/1.05 Fraunces,Georgia,serif;margin:6px 0 3px;text-shadow:0 2px 7px #000a;overflow-wrap:anywhere}
+.cb-desk .cb-readhead p{color:#f0e2d0;margin:4px 0 6px;text-shadow:0 2px 5px #000}
+.cb-lightopen{background:#211911e8;border:1px solid #dcb67d60;border-radius:99px;flex-shrink:0;color:#ffe3a6;padding:11px 13px}
+.cb-reading-nav{position:relative;z-index:3;display:flex;align-items:center;gap:8px;margin:9px 0 0}
+.cb-reading-nav .cb-select{background:#211a14e8;color:#f8eedf;border:1px solid #f5d09335;border-radius:14px;flex:1;width:0;box-shadow:0 4px 15px #0004;padding:10px;font-size:13px}
+.cb-reading-nav .cb-muted{color:#fff0dc;white-space:nowrap;text-shadow:0 1px 5px #000;font-size:11px;margin:0}
+.cb-stage{position:relative;isolation:isolate;padding-top:150px;margin-top:4px}
+.cb-lamp{position:absolute;top:0;width:182px;height:150px;left:var(--cb-light-x);transform:translateX(-50%);background:center bottom/contain no-repeat;border:0;cursor:pointer;z-index:3;padding:0;filter:drop-shadow(9px 10px 12px #0007) brightness(var(--cb-ambient));-webkit-tap-highlight-color:transparent}
+.cb-lamp[data-style=bar]{width:72%;height:112px;top:38px}
+.cb-lamp[data-style=twin]{width:62%;height:144px;top:6px}
+.cb-lamp[data-style=shade]{width:210px}
+.cb-stage:has(.cb-lamp[hidden]){padding-top:37px}
+.cb-lamp[hidden]{display:none!important}
+.cb-paper{position:relative;margin:0 auto;border-radius:7px 11px 10px 6px;padding:0 5px 7px 8px;background:linear-gradient(90deg,#594127 0%,#8c6945 5px,#4a3327 7px,#6e4e31 99%,#2f2018 100%);box-shadow:0 12px 30px #08060395,0 3px 4px #000a;isolation:isolate}
+.cb-leaf{position:relative;border-radius:5px 8px 6px 3px;background:linear-gradient(90deg,#c6ab7e 0%,#e4d3b2 2%,#f7ebd0 7%,#f8edd6 54%,#f0e0c4 98%,#d4ba8e 100%);box-shadow:3px 4px #c7b18f,4px 5px #6b4b30,5px 6px #e4ceaa;overflow:hidden;min-height:300px}
+.cb-leaf:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,#714d2710 0 1px,transparent 1px 4px);opacity:.13}
+.cb-desk .cb-pages{position:relative;background:transparent;color:#2c2319;margin:0;padding:clamp(17px,5vw,37px) clamp(19px,5.5vw,40px) 36px;font-size:var(--cb-font);line-height:1.61;border-radius:0;box-shadow:none;min-height:320px}
+.cb-desk .cb-pages h1,.cb-desk .cb-pages h2,.cb-desk .cb-pages h3{font-family:Fraunces,Georgia,serif;line-height:1.12;color:#342416}
+.cb-desk .cb-pages h1{font-size:1.7em}
+.cb-desk .cb-pages h2{font-size:1.38em}
+.cb-desk .cb-pages img{border-radius:2px;box-shadow:0 3px 8px #6b4e382d}
+.cb-desk .cb-pages a{color:#83441e}
+.cb-light{position:absolute;inset:1px 5px 7px 8px;z-index:2;pointer-events:none;border-radius:5px;mix-blend-mode:multiply;background:radial-gradient(ellipse 90% 620px at var(--cb-light-x) 0%,rgba(255,calc(255 - 18 * var(--cb-warm)),calc(255 - 48 * var(--cb-warm)),.12),rgba(172,142,108,calc((1 - var(--cb-bright)) * .8)) 65%,rgba(90,74,60,calc((1 - var(--cb-bright)) * .88)));}
+.cb-desk[data-fixture=bar] .cb-light{background:linear-gradient(180deg,#fff7df08,#917d6a25)}
+.cb-desk[data-fixture=spot] .cb-light{background:radial-gradient(ellipse 48% 410px at var(--cb-light-x) 0%,#fff9ed05,#8e77595c 100%)}
+.cb-desk[data-fixture=twin] .cb-light{background:radial-gradient(ellipse 40% 300px at 28% 0%,#fffdf303,transparent),radial-gradient(ellipse 40% 300px at 72% 0%,#fffdf303,#987e5725)}
+.cb-ribbon{position:absolute;top:0;right:21px;z-index:4;width:14px;height:48px;background:linear-gradient(90deg,#6d151c,#b32832 60%,#7d1c23);clip-path:polygon(0 0,100% 0,100% 100%,50% 81%,0 100%);pointer-events:none;filter:drop-shadow(0 3px 3px #0005)}
+.cb-desk[data-paper=white] .cb-leaf{background:linear-gradient(90deg,#d5d2cb,#fdfcf8 7%,#f9f8f3 98%,#dedbd3)}
+.cb-desk[data-paper=night] .cb-leaf{background:linear-gradient(90deg,#171614,#27231f 6%,#292520 95%,#1b1915)}
+.cb-desk[data-paper=night] .cb-pages,.cb-desk[data-paper=night] .cb-pages :is(h1,h2,h3,h4,h5,h6){color:#e3d6c2}
+.cb-desk[data-paper=night] .cb-pages a{color:#ffd29e}
+.cb-desk[data-paper=night] .cb-light{opacity:.25}
+.cb-desk .cb-pagination{padding:5px;background:#201914da;border:1px solid #ffffff17;border-radius:22px;gap:5px;box-shadow:0 4px 20px #0005}
+.cb-desk .cb-pagination .cb-btn{background:transparent;border:0;color:#f8e1c6;border-radius:15px}
+.cb-desk>.cb-btn{background:#211a14e6;color:#f6e8d4}
+.cb-lightpanel{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);right:max(12px,env(safe-area-inset-right));width:min(338px,calc(100vw - 24px));max-height:calc(100dvh - 150px);overflow:auto;z-index:70;padding:15px;border-radius:20px;background:#201a16f8;color:#f8ead5;border:1px solid #e4b37a44;box-shadow:0 16px 40px #0009;backdrop-filter:blur(22px)}
+.cb-lightpanel[hidden]{display:none}
+.cb-panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.cb-panelhead strong{font:600 17px Inter,system-ui}
+.cb-close{border:0;background:#ffffff18;color:#f8e5c2;border-radius:8px;padding:8px 11px;cursor:pointer}
+.cb-range{display:flex;align-items:center;gap:8px;font-size:12px;margin:10px 0}
+.cb-range span{flex:0 0 88px}
+.cb-range input{min-width:0;width:100%;accent-color:#eeb87a}
+.cb-styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:14px 0}
+.cb-fixture{display:flex;align-items:center;gap:4px;min-width:0;height:45px;font:600 10px Inter,system-ui;color:#e0d4c4;background:#332a23;border:1px solid #ffffff16;border-radius:8px;padding:4px;cursor:pointer}
+.cb-fixture img,.cb-none{width:35px;height:35px;object-fit:contain;flex-shrink:0}
+.cb-none{display:grid;place-items:center;font-size:22px}
+.cb-fixture[aria-pressed=true],.cb-papers button[aria-pressed=true]{border-color:#ffce86;background:#4a3727;color:#ffe0ac}
+.cb-papers{display:flex;gap:6px}
+.cb-papers button{flex:1;padding:8px}
+@media(min-width:680px){.cb-stage{padding-top:215px}.cb-lamp{width:260px;height:215px}.cb-lamp[data-style=bar]{height:145px;top:70px}.cb-lamp[data-style=twin]{height:205px;top:10px}.cb-lamp[data-style=shade]{width:290px}.cb-desk .cb-pages{padding:36px 50px 45px}}
+@media(max-width:360px){.cb-stage{padding-top:135px}.cb-lamp{width:155px;height:135px}.cb-desk{padding-inline:9px}.cb-fixture img{width:29px;height:29px}}
+/* Keep the fixture in the room and the book flush with the phone viewport. */
+.cb-stage{overflow:clip;overflow-clip-margin:0}
+.cb-reading .cb-desk{overflow-x:clip}
+.cb-desk .cb-pagination{margin-bottom:8px}
+.cb-desk>.cb-btn{margin-bottom:5px}
+.cb-rail-section{scroll-margin-top:65px}
+.cb-reading>.topbar .wordmark{font-size:22px}
+@media(max-width:430px){.cb-desk{padding-inline:12px}.cb-desk .cb-readhead h1{font-size:22px}.cb-stage{padding-top:130px}.cb-lamp{height:130px;width:164px}.cb-lamp[data-style=bar]{height:95px;top:35px;width:69%}.cb-lamp[data-style=twin]{height:126px;top:4px}.cb-lamp[data-style=shade]{width:190px}.cb-desk .cb-pages{padding-top:28px}}
+/* Reading mode replaces the app dock with the reader's own floating controls. */
+body:has(#screenCookbooks.cb-reading) .bottomnav{display:none}
+body:has(#screenCookbooks.cb-reading) main{padding-bottom:58px}
+.cb-desk .cb-pagination{position:fixed;z-index:25;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(calc(100vw - 24px),400px);margin:0;backdrop-filter:blur(14px)}
+.cb-desk>.cb-btn{margin-top:16px}
+.cb-desk{padding-bottom:65px}
