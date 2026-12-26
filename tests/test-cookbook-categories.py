@@ -45,6 +45,43 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
  page.get_by_label('Shelf layout').select_option('categories')
  page.get_by_role('button',name='Sliders',exact=True).click()
  page.screenshot(path='/tmp/rb-category-shelves.png',full_page=True)
+ # Cancel removal, then confirm; verify copy disappears after refresh.
+ page.once('dialog',lambda d:d.dismiss())
+ page.get_by_label('Remove Biscuits from Recipe Bench').click()
+ assert 'Biscuits' in page.locator('.cb-open strong').all_text_contents()
+ page.once('dialog',lambda d:d.accept())
+ page.get_by_label('Remove Biscuits from Recipe Bench').click()
+ page.get_by_text('Removed Biscuits from Recipe Bench.',exact=True).wait_for()
+ assert 'Biscuits' not in page.locator('.cb-open strong').all_text_contents()
+ # Simulate Office containing the same original as a local copy.
+ page.evaluate("""async () => {
+  const open=name=>new Promise((resolve,reject)=>{const r=indexedDB.open(name,1);r.onsuccess=()=>resolve(r.result);r.onerror=reject});
+  const local=await open('recipe-bench-cookbooks-v1'),office=await open('fan-guys-epub-shelf-v1');
+  const read=local.transaction('books').objectStore('books').getAll();
+  const metas=await new Promise(r=>read.onsuccess=()=>r(read.result));
+  const source=metas.find(m=>m.title==='A Collection');
+  const copy={...source,id:'office-fixture'};
+  const tx=office.transaction('books','readwrite');tx.objectStore('books').put(copy);
+  await new Promise((r,j)=>{tx.oncomplete=r;tx.onerror=j});
+  local.close();office.close();
+ }""")
+ page.get_by_role('button',name='Refresh Office shelf').click()
+ page.get_by_text('2 complete books available',exact=True).wait_for()
+ page.once('dialog',lambda d:d.accept())
+ page.get_by_label('Remove A Collection from Recipe Bench').click()
+ page.get_by_text('Removed A Collection from Recipe Bench.',exact=True).wait_for()
+ assert 'A Collection' not in page.locator('.cb-open strong').all_text_contents()
+ page.reload(wait_until='domcontentloaded')
+ page.get_by_role('button',name='Hidden Office books (1)').wait_for()
+ assert 'A Collection' not in page.locator('.cb-open strong').all_text_contents()
+ page.get_by_role('button',name='Hidden Office books (1)').click()
+ page.get_by_role('button',name='Restore',exact=True).click()
+ page.get_by_text('2 complete books available',exact=True).wait_for()
+ assert 'A Collection' in page.locator('.cb-open strong').all_text_contents()
+ # Re-import the deleted book explicitly.
+ page.locator('#screenCookbooks input[type=file]').set_input_files(paths[1])
+ page.get_by_text('1 book added.',exact=False).wait_for(timeout=60000)
+ assert 'Biscuits' in page.locator('.cb-open strong').all_text_contents()
  assert not errors,errors
- print('PASS: three real EPUB imports, subject classification, filters, custom category, persisted sorting/grid and reading.')
+ print('PASS: three real EPUB imports, subject classification, filters, custom category, persisted sorting/grid and reading; confirmed removal, cancel, Office hide/restore and re-import.')
  b.close()
