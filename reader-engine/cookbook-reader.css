@@ -1,0 +1,56 @@
+/* Shared Forgotten Library engine is loaded only on Recipe Bench. Scoped body styles. */
+#screenCookbooks.cb-reading{padding:0!important;animation:none!important;transform:none!important;filter:none!important}
+html.book body:has(#screenCookbooks.cb-reading) main:not(.r-main){max-width:none;padding:0;position:static}
+html.book body:has(#screenCookbooks.cb-reading) .bottomnav,html.book #screenCookbooks.cb-reading>.topbar{display:none}
+.cb-reader[hidden]{display:none!important}
+#screenCookbooks.cb-reading>.cb-status{position:fixed;top:calc(env(safe-area-inset-top) + 53px);left:50%;transform:translateX(-50%);z-index:25;background:#211c17ed;color:#f7e8d2;border-radius:10px;padding:6px 10px;max-width:94vw;margin:0;pointer-events:none;white-space:normal}
+#screenCookbooks.cb-reading>.cb-status:empty{display:none}
+.cb-reader .r-main{--serif:Georgia,'Times New Roman',serif;--sans:Inter,system-ui,sans-serif;--fs:17px;isolation:isolate}
+.cb-reader .r-text{font:400 var(--fs)/1.51 Georgia,'Times New Roman',serif;overflow-wrap:anywhere;outline:none;background:none;border:0;padding:0;margin:0;border-radius:0;box-shadow:none;max-width:none;min-height:0;color:#28251f;overflow:visible}
+.cb-reader .r-text>*{margin:0 0 .82em}
+.cb-reader .r-text h1,.cb-reader .r-text h2,.cb-reader .r-text h3{font-family:Georgia,'Times New Roman',serif;line-height:1.22;color:inherit;text-wrap:balance;break-after:avoid}
+.cb-reader .r-text h1{font-size:1.55em}.cb-reader .r-text h2{font-size:1.3em}.cb-reader .r-text h3{font-size:1.1em}
+.cb-reader .r-text ul,.cb-reader .r-text ol{padding-inline-start:1.2em;margin:.65em 0}
+.cb-reader .r-text img{display:block;max-width:100%;max-height:calc(var(--th) - 12px);height:auto;width:auto;object-fit:contain;margin:.6em auto;break-inside:avoid}
+.cb-reader .r-text figure{margin:.6em 0;break-inside:avoid}
+.cb-reader .r-text table{width:100%;border-collapse:collapse;font-size:.8em;table-layout:fixed;overflow-wrap:anywhere}
+.cb-reader .r-text td,.cb-reader .r-text th{border-bottom:1px solid #ab987a70;padding:4px;vertical-align:top}
+.cb-reader .r-text a{color:#7c4824;text-decoration:underline}
+html.book[data-paper=night] .cb-reader .r-text{color:#e3d7c3}
+html.book[data-paper=night] .cb-reader .r-text a{color:#f5cf98}
+.cb-reader .r-row{display:flex;align-items:center;justify-content:space-between;gap:7px;max-width:none;margin:auto;padding:6px 8px}
+.cb-reader .r-top,.cb-reader .r-bar{position:fixed;left:0;right:0;z-index:20;color:#f4ebdc;padding-top:env(safe-area-inset-top);background:none;pointer-events:none}
+.cb-reader .r-top{top:0}.cb-reader .r-bar{bottom:0;padding-top:0;padding-bottom:calc(env(safe-area-inset-bottom) + 8px);display:flex;justify-content:center}
+.cb-reader .r-pill,.cb-reader .r-dock,.cb-reader .r-name{pointer-events:auto;display:flex;align-items:center;background:rgba(25,25,24,.94);border-radius:999px;border:1px solid #ffffff15;box-shadow:0 3px 7px #0004,0 8px 24px #0002,inset 0 1px 0 #fff1;backdrop-filter:blur(12px);color:#f1e8d9}
+.cb-reader .r-name{display:block;max-width:40vw;min-width:0;padding:8px 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 13px Inter,system-ui}
+.cb-reader .r-pill button,.cb-reader .r-dock button{background:none;border:none;color:inherit;min-width:42px;min-height:43px;border-radius:99px;font:600 13px Inter,system-ui;cursor:pointer;white-space:nowrap;padding:0 11px}
+.cb-reader .r-pill button:active,.cb-reader .r-dock button:active{background:#ffffff15}
+.cb-reader .r-dock button:disabled{opacity:.35}
+.cb-reader .r-dock{gap:3px;padding:3px 6px}
+.cb-reader .r-dock .r-pick{position:relative;display:grid;place-items:center;min-width:104px;height:44px;font-size:13px;line-height:1.15;text-align:center}
+.cb-reader .r-pick small{display:block;opacity:.65;font-size:10px}
+.cb-reader .r-pick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.cb-reader .r-top .r-row{justify-content:space-between;display:flex;padding:6px 8px}
+.cb-reader .cb-real-panel{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 61px);z-index:35}
+.cb-reader .cb-real-panel[hidden]{display:none}
+.cb-reader .r-pill .cb-lamp-button{color:#fbc76d}
+.cb-reader .r-pill button.cb-textbtn{font-family:Georgia,serif;font-size:21px}
+.cb-reader .r-name{color:#f4ebdc}
+.cb-reader .b-stage{touch-action:none}
+.cb-reader .b-window{overflow:hidden}
+.cb-reader .b-foot{background-color:transparent;border:0}
+.cb-reader .b-foot[hidden]{display:none!important}
+.cb-reader .b-room{z-index:0}
+.cb-reader .b-stage{z-index:1}
+.cb-reader .cb-pdfpage{display:block;max-width:100%;margin:0!important;break-inside:avoid}
+.cb-reader .cb-pdfpage img{max-height:calc(var(--th) - 4px);margin:0 auto}
+.cb-reader .cb-typemenu{padding:14px;width:min(280px,calc(100vw - 24px));border-radius:16px;background:#201b17;color:#f4eadc;border:1px solid #ffffff26;box-shadow:0 12px 35px #0009}
+.cb-reader .cb-typemenu label{display:block;font-size:13px;margin-bottom:12px}
+.cb-reader .cb-typemenu input{width:100%;accent-color:#e8b16c}
+.cb-reader .cb-typemenu .cb-papers{display:flex;gap:5px}
+.cb-reader .cb-typemenu .cb-papers button{flex:1;padding:10px 4px}
+.cb-reader .cb-typemenu button[aria-pressed=true]{border-color:#ffc373;color:#ffdfaa}
+@media(max-width:600px){.cb-reader .r-name{display:none}.cb-reader .r-top .r-row{justify-content:space-between}.cb-reader .r-pill button{padding:0 10px}.cb-reader .r-dock button{font-size:12px}.cb-reader .r-text{font-size:var(--fs)}}
+.cb-reader .cb-pdfpage img{width:auto;height:auto;max-width:100%;max-height:calc(var(--th) - 2px);object-fit:contain}
+.cb-reader .r-text.cb-pages{overflow-wrap:anywhere}
+.cb-reader .b-foot{max-width:calc(100vw - 12px)}
