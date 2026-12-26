@@ -37,5 +37,5 @@ export async function openArchive(file:Blob){
   if(out.length!==e.size||crc32(out)!==e.crc)throw Error('Damaged EPUB item: '+name);
   return out;
  }
- return {has:(name:string)=>entries.has(name),get};
+ return {has:(name:string)=>entries.has(name),get, names:()=>Array.from(entries.keys())};
 }

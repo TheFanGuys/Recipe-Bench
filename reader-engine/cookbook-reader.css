@@ -54,3 +54,6 @@ html.book[data-paper=night] .cb-reader .r-text a{color:#f5cf98}
 .cb-reader .cb-pdfpage img{width:auto;height:auto;max-width:100%;max-height:calc(var(--th) - 2px);object-fit:contain}
 .cb-reader .r-text.cb-pages{overflow-wrap:anywhere}
 .cb-reader .b-foot{max-width:calc(100vw - 12px)}
+.cb-reader .r-text .cb-epub-photo{break-inside:avoid;max-width:100%;margin:.6em 0;display:block}
+.cb-reader .r-text .cb-epub-photo img{margin:0 auto;max-width:100%;max-height:calc(var(--th) - 14px);object-fit:contain}
+.cb-reader .r-text .cb-image-note{font-size:.72em;font-style:italic;opacity:.72}
