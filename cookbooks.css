@@ -67,3 +67,20 @@
 .cb-rail .cb-open .cb-muted{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
 .cb-rail .cb-open strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cb-view-toggle{margin-left:auto}
+
+/* Personalized cookbook shelves */
+.cb-filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px;padding:13px;background:var(--card);border:1px solid var(--line);border-radius:15px}
+.cb-filter-label{display:flex;flex-direction:column;gap:6px;min-width:0;color:var(--muted);font:600 10px/1.4 Inter,system-ui;letter-spacing:.07em;text-transform:uppercase}
+.cb-filter-label:first-child{grid-column:1/-1}
+.cb-filter-label select{padding:11px 9px;min-height:44px;font-size:14px;letter-spacing:normal;text-transform:none}
+.cb-grid-view .cb-rail-section:first-child:not(:last-child){display:block}
+.cb-grid-view .cb-continue-rail{display:none!important}
+.cb-grid-view .cb-rail{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:680px){.cb-filters{grid-template-columns:2fr 1fr 1fr}.cb-filter-label:first-child{grid-column:auto}.cb-grid-view .cb-rail{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cb-category-button{display:block;max-width:100%;min-height:36px;padding:6px 8px;border:1px solid var(--line);background:var(--card2);color:var(--accent2);font:600 11px/1.4 Inter,system-ui;text-align:left;border-radius:8px;overflow-wrap:anywhere;cursor:pointer}
+.cb-edit-backdrop{position:fixed;inset:0;z-index:99999;background:#000a;display:grid;place-items:center;padding:18px;backdrop-filter:blur(5px)}
+.cb-category-dialog{width:min(100%,420px);max-height:90dvh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 16px 40px #0008;padding:24px}
+.cb-category-dialog h2{font:400 28px/1.1 Fraunces,Georgia,serif;margin:0 0 10px}
+.cb-category-dialog p{margin:0 0 16px;overflow-wrap:anywhere}
+.cb-category-dialog input{margin-top:12px}
+.cb-category-dialog .cb-controls{justify-content:flex-end;margin:20px 0 0}
