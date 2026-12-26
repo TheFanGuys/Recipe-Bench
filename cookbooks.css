@@ -1,0 +1,50 @@
+/* Cookbook shelf: shares Recipe Bench's ember palette and typography. */
+#screenCookbooks{padding-bottom:28px}
+.cb-hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 100% 0,rgba(255,138,61,.2),transparent 65%),linear-gradient(140deg,#281a10,#12100e);border:1px solid var(--line);border-radius:23px;padding:24px 21px;margin:6px 0 18px}
+.cb-kicker{color:var(--accent2);letter-spacing:.16em;font:600 10px/1.4 'JetBrains Mono',monospace}
+.cb-hero h1,.cb-readhead h1{font:400 clamp(32px,8vw,48px)/1.03 Fraunces,Georgia,serif;margin:10px 0}
+.cb-hero p,.cb-muted,.cb-help,.cb-status{color:var(--muted);font-size:13px}
+.cb-hero p{margin:0;max-width:38ch}
+.cb-status{margin:0 0 10px;overflow-wrap:anywhere}
+.cb-search,.cb-select{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:15px;padding:13px;font:inherit;min-width:0}
+.cb-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 20px}
+.cb-btn{font:600 13px/1.25 Inter,system-ui,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;min-height:44px}
+.cb-primary{background:linear-gradient(135deg,var(--accent2),var(--accent));color:var(--aink);border-color:transparent}
+.cb-btn:disabled{opacity:.4;cursor:default}
+.cb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+.cb-empty{grid-column:1/-1;padding:25px 18px;color:var(--muted);border:1px dashed var(--line);border-radius:15px;text-align:center}
+.cb-book{min-width:0}
+.cb-open{display:flex;flex-direction:column;width:100%;gap:5px;background:none;color:var(--ink);border:0;text-align:left;padding:0;font:inherit;cursor:pointer}
+.cb-cover{width:100%;aspect-ratio:2/3;border-radius:9px 15px 15px 9px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;padding:16px 12px;background:linear-gradient(135deg,#4a2616,#1f120e 75%);box-shadow:inset 4px 0 rgba(255,255,255,.10),0 8px 12px rgba(0,0,0,.22);border:1px solid rgba(255,197,107,.25)}
+.cb-book:nth-child(3n+2) .cb-cover{background:linear-gradient(135deg,#3a493b,#17251e)}
+.cb-book:nth-child(3n) .cb-cover{background:linear-gradient(135deg,#56432f,#272218)}
+.cb-cover:has(img){padding:0;background:#15100c;justify-content:center}
+.cb-cover img{width:100%;height:100%;object-fit:contain;display:block}
+.cb-cover-label{color:#f9c586;font:600 9px/1.3 'JetBrains Mono',monospace;letter-spacing:.17em}
+.cb-cover-text{font:500 clamp(15px,4vw,25px)/1.15 Fraunces,Georgia,serif;overflow:hidden;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;color:#fff0d9;overflow-wrap:anywhere}
+.cb-cover-author{font-size:10px;color:#e2be91;overflow-wrap:anywhere}
+.cb-open strong{line-height:1.3;overflow-wrap:anywhere;margin-top:4px}
+.cb-source{font:600 10px/1.4 'JetBrains Mono',monospace;color:var(--accent2)}
+.cb-remove{background:none;border:0;color:var(--muted);font:500 11px/1.3 Inter,system-ui;padding:8px 0;cursor:pointer;text-align:left}
+.cb-help{line-height:1.6;margin-top:23px;padding:15px;border:1px solid var(--line);border-radius:12px}
+.cb-readhead{padding:6px 0 16px}
+.cb-readhead p{margin:6px 0 10px}
+.cb-pages{background:#f4e7d3;color:#29211c;padding:clamp(15px,5vw,32px);border-radius:13px;font:17px/1.66 Georgia,serif;overflow-wrap:anywhere;overflow-x:auto;box-shadow:0 10px 30px #0004}
+.cb-pages img{display:block;max-width:100%;height:auto;margin:14px auto}
+.cb-pages h1,.cb-pages h2,.cb-pages h3{color:#472512;line-height:1.15}
+.cb-pages p{margin:0 0 .8em}
+.cb-pages table{border-collapse:collapse;max-width:100%;font-size:14px}
+.cb-pages td,.cb-pages th{border:1px solid #c3ac8e;padding:5px}
+.cb-pages a{color:#86411e;text-decoration:underline}
+.cb-pages blockquote{border-left:3px solid #c6a17c;padding-left:12px;margin-left:0}
+.cb-pages pre{white-space:pre-wrap}
+.cb-pagination{display:flex;justify-content:space-between;gap:8px;margin:16px 0}
+.cb-pagination .cb-btn{flex:1}
+.cb-promo{display:flex;text-align:left;align-items:center;width:100%;gap:13px;border:1px solid rgba(255,197,107,.20);background:linear-gradient(120deg,#32210f,#15100c);color:var(--ink);border-radius:17px;padding:15px;margin:14px 0;cursor:pointer}
+.cb-promo-icon{font-size:26px;color:var(--accent2);width:40px;text-align:center}
+.cb-promo-copy{flex:1;min-width:0;display:flex;flex-direction:column}
+.cb-promo-copy strong{font:500 23px/1.1 Fraunces,Georgia,serif}
+.cb-promo-copy small{color:var(--muted);font:400 12px/1.5 Inter,system-ui}
+.cb-promo-arrow{font-size:26px;color:var(--accent2)}
+@media(min-width:680px){.cb-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:360px){.bottomnav button{font-size:9px}.cb-cover{padding:12px 8px}}
