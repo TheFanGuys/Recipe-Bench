@@ -1,0 +1,2 @@
+# Shared reading desk
+book-view.js and marks.js were adapted from the current TheFanGuys/Forgotten-Library reader. The same paper canvas, page-curl renderer, draggable lamp, light model and fixtures are used. Recipe Bench only supplies the imported book text/illustrations, PDF page image, navigation and per-device state. PDF.js 4.10.38 is included under Apache-2.0; see PDFJS-LICENSE.txt. PDFs are rendered locally and original files remain unchanged.

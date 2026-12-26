@@ -1,0 +1,121 @@
+/* The open-book view. book-view.js sets the sizes. Without the "book" class none of this applies and the page scrolls as before. */
+html:not(.book) :is(.b-stage,.b-window,.b-flow){display:contents}
+html:not(.book) :is(.b-desk,.b-paper,.b-hold,.b-air){display:none}
+html.book,html.book body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.book{background:#20150d}
+html.book body{background:#20150d}
+html.book .r-main{position:fixed;inset:0;max-width:none;margin:0;padding:0;overflow:hidden}
+html.book :is(.r-end,.r-related){display:none}
+html.book .r-wait{position:absolute;left:0;right:0;top:38%;z-index:5;margin:0;color:#f3e9d8;text-shadow:0 1px 4px #000}
+/* the padding is the room kept clear for the floating bars */
+.book .b-stage{position:absolute;inset:0;padding:calc(env(safe-area-inset-top) + 58px) 0 calc(env(safe-area-inset-bottom) + 68px);touch-action:none}
+.book.finding .b-stage{padding-top:calc(env(safe-area-inset-top) + 108px)}
+/* print and pictures soak into the paper instead of sitting on it */
+html.book:not([data-paper=night]) .b-flow{mix-blend-mode:multiply}
+
+/* floating bars */
+html.book{--pill:rgba(30,25,21,.9)}
+html.book :is(.r-top,.r-bar){--text:#f4ebdc;--muted:#d5c9b6;--gold:#eebf62;--line:rgba(255,255,255,.12);--card:rgba(255,255,255,.12);color:var(--text);background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none;transform:none}
+html.book :is(.r-pill,.r-name,.r-find,.r-dock){pointer-events:auto;background:var(--pill);border:1px solid rgba(255,255,255,.09);border-radius:15px;box-shadow:0 8px 26px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3)}
+.r-pill,.r-dock{display:contents}
+html.book .r-pill{display:flex;align-items:center;height:46px;padding:0 3px}
+html.book .r-top .r-row{max-width:none;padding:8px max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));display:grid;grid-template-columns:1fr minmax(0,auto) 1fr;gap:10px}
+html.book .r-top .r-pill:first-child{justify-self:start}html.book .r-top .r-pill:last-child{justify-self:end}
+html.book .r-back{padding:0 10px 0 5px;color:var(--text)}
+html.book .r-name{flex:none;max-width:44vw;height:38px;padding:0 18px;color:var(--text);font-size:15px}
+html.book .r-find{margin-top:8px;max-width:min(560px,calc(100vw - 20px))}
+html.book #openMarks{display:none}
+#openLamp{display:none}html.book #openLamp{display:flex;align-items:center;justify-content:center;gap:4px;width:auto;padding:0 8px;font:700 13px/1 var(--sans);font-variant-numeric:tabular-nums}
+#openLamp svg{width:24px;height:24px;color:#ffcf70;filter:drop-shadow(0 0 5px rgba(255,190,80,.55))}
+#openLamp[aria-expanded=true]{color:#ffd98a}
+#lampPanel{position:fixed;z-index:30;top:calc(env(safe-area-inset-top) + 62px);right:max(10px,env(safe-area-inset-right))}
+html:not(.book) #lampPanel{display:none}
+html.book .r-bar{padding:0 8px calc(env(safe-area-inset-bottom) + 9px);display:flex;justify-content:center}
+html.book .r-bar[hidden]{display:none}
+html.book .r-dock{position:relative;display:flex;align-items:center;height:52px;padding:0 5px;overflow:hidden;max-width:100%}
+html.book .r-bar .r-row{display:flex!important;padding:0;gap:0;margin:0}
+html.book .r-bar .r-line{display:block!important;position:absolute;left:0;right:0;bottom:0;height:2px;background:none}
+html.book .r-bar .r-row button{min-width:42px;width:42px;height:50px}html.book .r-bar .r-row button span{display:none}
+html.book .r-pick{flex:none;min-width:58px;height:50px;color:var(--text);font-weight:600;white-space:nowrap}html.book .r-pick span::after{content:none}
+html.book .r-pick span{text-align:center;line-height:1.15}html.book .r-pick small{display:block;font-size:10px;font-weight:600;opacity:.65}
+html.book .m-tray{display:flex;width:auto;margin:0;padding:0 2px 0 6px;gap:0;align-self:stretch;border-left:1px solid rgba(255,255,255,.1)}
+html.book .m-tray button{flex:none;width:44px;height:52px}
+html.book .m-tray :is(.m-turn,.m-done){display:none}
+@media(max-width:430px){html.book .m-tray button{width:33px}html.book .m-tray .m-rubber{width:38px}html.book .r-bar .r-row button{min-width:34px;width:34px}html.book .r-name{display:none}html.book .r-top .r-row{grid-template-columns:1fr 1fr}html.book .r-top .icon-btn{width:40px}}
+@media(max-width:350px){html.book .m-tray .m-undo{display:none}}
+.book .b-desk{position:absolute;left:0;top:0}
+.book .b-window{position:absolute;overflow:hidden}
+.book .b-paper,.book .b-hold{position:absolute;top:0;pointer-events:none}
+.book .b-air{position:absolute;left:0;top:0;pointer-events:none;visibility:hidden;z-index:3}
+.book .b-air.on{visibility:visible}
+.book .b-flow{position:absolute;left:var(--px);top:var(--pt);width:var(--tw);height:var(--th);column-width:var(--tw);column-gap:calc(var(--px)*2);column-fill:auto}
+
+/* type on paper */
+.book .r-text{--ink:#261a0f;line-height:1.5;text-align:justify;hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:7 3 3;orphans:2;widows:2}
+.book[data-paper=white] .r-text{--ink:#211d17}
+.book[data-paper=night] .r-text{--ink:#cfc5b3}
+.book .r-text>*{margin-bottom:0}
+.book .r-text>p:not([class]){text-indent:1.3em}
+.book .r-text>:is(.h,figure,.table,.verse,.mid,.inset)+p:not([class]),.book .r-text>p:first-child{text-indent:0}
+.book .r-text :is(.verse,.mid,.inset,.table,.cap){margin:.7em 0}
+.book .r-text .inset{margin-left:1.2em}
+.book .r-text :is(.h,.mid,.verse,.table,.cap){hyphens:manual;-webkit-hyphens:manual}
+.book .r-text :is(.verse,.table){text-align:left}
+.book .r-text .h{margin:1.3em 0 .9em;break-after:avoid;break-inside:avoid}
+.book .r-text .h:first-child{margin-top:0}
+.book .r-text .table{border:0;padding:0;border-radius:0;overflow:visible}
+.book .r-text .table.wide{overflow:auto;max-height:calc(var(--th) - 2em)}
+.book .r-text .pic{margin:.9em 0;break-inside:avoid;text-indent:0}
+.book .r-text .pic img{max-height:calc(var(--th) - 7.5em);padding:0;border-radius:0;background:none}
+.book[data-paper=night] .r-text .pic img{background:#cfc5b3}
+.book .r-text .pic figcaption{color:inherit;opacity:.8}
+.book .r-text .passage{margin-left:0;margin-right:0;text-indent:0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.book .research-plate{break-inside:avoid}.book .research-plate img{max-height:calc(var(--th)*.6)}
+
+/* title page */
+.book .r-head{height:var(--th);margin:0;padding:0;border:0;justify-content:center;break-after:column;color:#2b2015;overflow:hidden}
+.book .r-head[hidden]{display:none}
+.book[data-paper=night] .r-head{color:#cfc5b3}
+.book .r-head .by,.book .r-head .ed{color:inherit;opacity:1}
+.book .r-cover{width:min(52%,calc(var(--th)*.34))}
+.book .r-head h1{font-size:clamp(20px,calc(var(--tw)*.085),36px)}
+
+.r-look{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}
+.r-papers{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.r-look button,.r-papers button{height:52px;border-radius:8px;background:var(--card);font:600 15px var(--sans);border:2px solid transparent}
+.r-papers button{box-shadow:0 0 0 1px var(--line)}
+.r-papers button:nth-child(1){background:#e6d0a6;color:#2b2015}.r-papers button:nth-child(2){background:#fbf8f0;color:#211d17}.r-papers button:nth-child(3){background:#1d1a16;color:#cfc5b3}
+.r-look button[aria-pressed=true],.r-papers button[aria-pressed=true]{border-color:var(--red)}
+.book .preview-tag{bottom:auto;top:calc(env(safe-area-inset-top) + 57px);font-size:8px;padding:3px 8px;opacity:.85}
+
+/* bookmark and highlighter */
+.b-ribbon{position:absolute;right:16px;top:0;z-index:2;width:17px;height:62px;background:linear-gradient(90deg,#8f1420,#c8262f 45%,#a01a26);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.4));pointer-events:none}
+.b-ribbon[hidden],html:not(.book) .b-ribbon,.b-window:has(~.b-air.on) .b-ribbon{display:none}
+#mark[aria-pressed=true]{color:#c8262f}#mark[aria-pressed=true] path{fill:currentColor}
+.marking #openMarks{color:var(--gold)}
+html.marking:not(.book) :is(.r-bar .r-row,.r-bar .r-line){display:none}
+html.marking:not(.book) :is(.r-top,.r-bar){transform:none!important}
+html:not(.book) .r-top .r-row{gap:0}
+.r-marks i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.r-marks i.bm{width:9px;height:13px;border-radius:0;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+@media(max-width:430px){.r-back span{display:none}}
+@media(max-width:599px){.b-ribbon{right:4px;width:13px;height:46px}}
+
+/* Low-profile floating controls, like handheld reading tools resting beside the book. */
+html.book{--pill:rgba(25,25,24,.95)}
+html.book :is(.r-pill,.r-name,.r-find,.r-dock){border-radius:999px;border:1px solid rgba(255,255,255,.075);box-shadow:0 3px 7px rgba(0,0,0,.24),0 8px 24px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+html.book .r-top .r-row{gap:8px;padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+html.book .r-name{height:35px;max-width:38vw;font-weight:600;letter-spacing:.005em}
+html.book .r-dock{padding:0 9px;height:52px}
+html.book .r-pill{height:44px;padding:0 5px}
+html.book .r-bar .r-line{left:28px;right:28px;opacity:.55}
+.book .r-text{--ink:#27241f;color:var(--ink);letter-spacing:.002em}
+.book[data-paper=night] .r-text{--ink:#cfc5b3}
+@media(min-width:700px) and (min-aspect-ratio:112/100){html.book .r-bar{padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}}
+@media(max-width:430px){html.book .r-top .r-row{padding-inline:6px;gap:4px}html.book .r-pill{padding-inline:3px}html.book .r-dock{padding-inline:5px}html.book .m-tray button{width:37px}html.book .r-bar .r-row button{width:35px;min-width:35px}}
+@media(max-width:360px){html.book .m-tray button{width:31px}html.book .r-dock{padding-inline:2px}}
+/* Stable word spacing keeps paragraphs pleasant at narrow widths and on browsers
+   without hyphenation dictionaries. Verse, centered headings and tables retain alignment. */
+.book .r-text{text-align:start;text-wrap:pretty}
+/* A normal printed reading spread is denser than a giant display headline. User-sized type remains exactly as chosen. */
+@media(min-width:700px) and (min-aspect-ratio:112/100){html.book:not([data-size]){--fs:17px}html.book .r-text{line-height:1.47}.book .b-stage{padding-top:calc(env(safe-area-inset-top) + 48px);padding-bottom:calc(env(safe-area-inset-bottom) + 58px)}.book.finding .b-stage{padding-top:calc(env(safe-area-inset-top) + 108px)}}

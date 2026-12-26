@@ -1,0 +1,90 @@
+/* Highlighters, eraser, desk and reading lamp, shared by both readers. See marks.js. */
+.b-marks{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.b-marks i{position:absolute;border-radius:3px;pointer-events:none}
+/* the desk, the lamp on it, and the light over everything */
+.b-room,.b-light,.b-glow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.b-room{background:#5a3b25 url(../reader-art/desk-real.webp) 50% 40%/cover}
+.b-light{z-index:4;mix-blend-mode:multiply}
+.b-glow{mix-blend-mode:screen}
+/* the lamp stands just behind the book, so it slides into view as the book gets smaller */
+.b-foot{--l:clamp(200px,25vw,350px);position:absolute;top:calc(var(--free,0px) - var(--l)*.965);width:var(--l);aspect-ratio:1;transform:translateX(-50%) scaleX(var(--flip,1));background:url(../reader-art/lamp-2.webp) center/contain no-repeat}
+html:not(.book) :is(.b-room,.b-light,.b-glow){display:none}
+/* the tools */
+.m-tray{display:none;align-items:center;gap:2px;width:100%;max-width:560px;margin:0 auto;padding:2px 4px}
+.marking .m-tray{display:flex}
+.m-tray button{flex:1 1 0;min-width:0;height:46px;padding:0;display:grid;place-items:center;border:0;border-radius:9px;background:none;color:inherit;font:700 14px/1 system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.m-tray button:disabled{opacity:.3}
+.m-tray :is(.m-color,.m-rubber){position:relative;overflow:hidden;border-radius:0;place-items:start center}
+.m-tray :is(.m-color,.m-rubber) svg{display:block;width:auto;height:58px;transform:translateY(12px);transition:transform .18s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.m-tray :is(.m-color,.m-rubber):hover svg{transform:translateY(8px)}
+.m-tray :is(.m-color,.m-rubber)[aria-pressed=true] svg{transform:translateY(-1px)}
+.m-tray :is(.m-color,.m-rubber)[aria-pressed=true]::after{content:"";position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.500px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.45)}
+.m-tray .m-done{flex:1.5 1 0}
+.marking .b-stage,.marking .b-stage *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+.marking.book .b-stage{touch-action:none}
+html.marking:not(.book) .b-stage *{touch-action:pan-y}
+/* scrolling text sits on top of its highlights */
+html:not(.book) .b-marks+.b-flow>*{position:relative;z-index:1}
+/* the lamp's controls */
+.m-lamp{width:min(300px,calc(100vw - 24px));box-sizing:border-box;padding:16px 16px 12px;border-radius:16px;background:rgba(32,26,21,.96);color:#f1e8d9;font:600 13px/1.2 system-ui,sans-serif;border:1px solid rgba(255,255,255,.1);box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.m-lamp>b{display:block;font-size:15px;margin-bottom:12px}
+.m-looks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:14px}
+.m-looks button{height:44px;padding:0;border:1px solid transparent;border-radius:10px;background:rgba(255,255,255,.09);color:inherit;font:inherit;cursor:pointer}
+.m-looks button[aria-pressed=true]{border-color:#f0c36a;color:#ffd98a}
+.m-lamp label{display:block;margin-top:10px}.m-lamp em{font-style:normal}
+.m-lamp label span{display:flex;justify-content:space-between;margin-top:-4px;opacity:.65;font-size:11px}.m-lamp small{font-size:11px}
+.m-lamp input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:34px;margin:0;background:none;cursor:pointer}
+.m-lamp input::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:var(--t)}.m-lamp input::-moz-range-track{height:8px;border-radius:9px;background:var(--t)}
+.m-lamp input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e9dfcc 60%,#c9bba1);box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.m-lamp input::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#f4ecdc;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.m-b{--t:linear-gradient(90deg,#2a1c0e,#a8773a,#fff1cf)}.m-w{--t:linear-gradient(90deg,#eaf2ff,#ffe3ad,#ff9d3c)}.m-x,.m-z{--t:rgba(255,255,255,.2)}
+/* dark paper already saves the eyes, so the lamp only tints it */
+html.book[data-paper=night] .b-light,html.book[data-theme=dark] .b-light{opacity:.38}
+
+/* Real-desktop material: finely grained warm-grey laminate, rather than exaggerated plank seams. */
+.b-room{background:linear-gradient(115deg,rgba(96,96,93,.96),rgba(185,177,157,.95)),url(../reader-art/desk-real.webp) 50% 40%/cover;background-color:#a8a297}
+.b-foot{--l:clamp(160px,22vw,300px);top:calc(var(--free,0px) - var(--l)*.80);filter:drop-shadow(0 10px 12px rgba(15,12,8,.15))}
+/* Optical desk material and independently positioned photographic antique lamp. */
+.b-room{background:#686764 url(../reader-art/desk-real.webp) 50% 50%/cover;isolation:isolate}
+.b-room:before{content:"";position:absolute;inset:0;background:url(../reader-art/desk-real.webp) center/cover;opacity:.28;mix-blend-mode:soft-light}
+.b-glow{mix-blend-mode:screen}
+.b-foot{--l:clamp(200px,23vw,340px);top:calc(var(--free,0px) - var(--l)*.91);background-image:url(../reader-art/lamp-real.webp);filter:drop-shadow(-13px 17px 17px rgba(0,0,0,.45)) brightness(calc(.66 + .35 * var(--lamp-lit, .80)));transform:translateX(-50%) scaleX(var(--flip,1))}
+@media(max-width:599px){.b-foot{--l:clamp(172px,38vw,230px);top:calc(var(--free,0px) - var(--l)*.91)}}
+/* A compact, visual fixture picker. Light and zoom still work when the fixture is hidden. */
+.b-foot[data-style=bronze]{background-image:url(../reader-art/lamp-real.webp)}
+.b-foot[data-style=green]{background-image:url(../reader-art/lamp-2.webp)}
+.b-foot[data-style=black]{background-image:url(../reader-art/lamp-modern.webp)}
+.b-foot[data-style=brass]{background-image:url(../reader-art/lamp-brass.webp)}
+.b-foot[hidden]{display:none!important}
+.m-lamp{width:min(330px,calc(100vw - 24px));max-height:calc(100dvh - 84px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
+.m-style-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:inherit;margin:0 0 6px}.m-style-reset{font:inherit;color:#e4bd76;background:none;border:0;padding:4px 6px;cursor:pointer}
+.m-styles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:14px}
+.m-style{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;border:1px solid rgba(255,255,255,.10);border-radius:9px;background:#252322;padding:4px 2px 6px;color:#dfd9ce;font:600 10px/1.2 system-ui,sans-serif;cursor:pointer}
+.m-style i{width:100%;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;border-radius:5px;background:radial-gradient(ellipse at 67% 28%,#76634c,#33312f)}
+.m-style img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(-1px 2px 2px #0008)}
+.m-style[aria-pressed=true]{background:#3f372b;border-color:#f1c572;color:#ffe4b3;box-shadow:inset 0 0 0 1px #f1c572}
+.m-style:focus-visible,.m-style-reset:focus-visible{outline:2px solid #f5ce83;outline-offset:2px}
+/* Shape-aware optical fixtures. The button occupies the visible lamp only and sits above the stage, below toolbars. */
+.b-foot{z-index:5;pointer-events:auto;cursor:pointer;border:0;padding:0;background-color:transparent;background-position:center;background-repeat:no-repeat;background-size:contain;top:auto;bottom:calc(100% - max(35px,var(--free,0px)));clip-path:polygon(3% 5%,96% 1%,100% 38%,97% 94%,76% 100%,18% 100%,0 74%)}
+.b-foot:focus-visible{outline:2px solid #f5ce83;outline-offset:-4px}
+html:not(.book) .b-foot{display:none!important}
+.b-foot[data-style=bar]{--l:min(57vw,680px);aspect-ratio:3.56;background-image:url(../reader-art/lamp-bar.webp);clip-path:polygon(36% 0,64% 0,64% 79%,100% 79%,100% 100%,0 100%,0 79%,36% 79%)}
+.b-foot[data-style=spot]{--l:clamp(158px,17vw,235px);aspect-ratio:.944;background-image:url(../reader-art/lamp-spot.webp);clip-path:polygon(63% 0,100% 0,100% 40%,65% 52%,31% 100%,0 90%,14% 69%,50% 27%,52% 7%)}
+.b-foot[data-style=shade]{--l:clamp(220px,29vw,380px);aspect-ratio:1.165;background-image:url(../reader-art/lamp-shade.webp)}
+.b-foot[data-style=twin]{--l:min(50vw,590px);aspect-ratio:1.342;background-image:url(../reader-art/lamp-twin.webp);clip-path:polygon(32% 0,68% 0,68% 30%,100% 88%,100% 100%,65% 65%,50% 42%,35% 65%,0 100%,0 88%,32% 30%)}
+.b-foot:is([data-style=bar],[data-style=twin]){transform:translateX(-50%)}
+@media(max-width:599px){.b-foot[data-style=bar]{--l:min(72vw,340px)}.b-foot[data-style=twin]{--l:min(66vw,310px)}.b-foot[data-style=shade]{--l:clamp(175px,45vw,240px)}}
+.m-lamp{width:min(350px,calc(100vw - 20px));background:rgba(32,26,21,.985)}
+.m-lamp .m-b{margin-top:0;margin-bottom:10px}.m-lamp .m-looks{margin-bottom:10px}
+.m-styles{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:10px}
+.m-style{gap:2px;flex-direction:row;padding:4px;min-height:43px;align-items:center;justify-content:flex-start;text-align:left;font-size:11px}
+.m-style i{width:35px;min-width:35px;height:35px;aspect-ratio:1;border-radius:6px}
+.m-style img{object-fit:contain}
+/* The alpha channel already defines the fixture outline; avoid clipping its soft cast shadow.
+   The lamp button ends above the book so the rectangular target never blocks reading. */
+.b-foot[data-style]{clip-path:none}
+/* Tap the lamp for brightness, hold and slide to move it. */
+.b-foot{touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:scale .15s}
+.b-foot.held{scale:1.05;cursor:grabbing}
+.lamp-touch .b-stage,.lamp-touch .b-stage *{-webkit-user-select:none;user-select:none}
+.b-foot:not(:focus-visible){outline:0!important}
