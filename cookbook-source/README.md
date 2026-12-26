@@ -1,0 +1,3 @@
+# Cookbook reader
+The compiled browser script is cookbooks.js. To rebuild, run esbuild cookbook.ts --bundle --format=iife --minify --target=safari16.4 --outfile=../cookbooks.js with fflate 0.8.2, idb 8.0.3 and esbuild 0.25 installed. The archive and saved-shelf modules are adapted from Fan Guys Office (MIT); see OFFICE-LICENSE.txt. Dependency licenses are in vendor/.
+No user book content is committed. Same-origin Office storage is read locally; Recipe Bench copies use a separate database/directory. The reader preserves originals exactly and displays reading-order content with safe reflow, not arbitrary publisher JavaScript/CSS.
