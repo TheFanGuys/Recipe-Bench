@@ -66,7 +66,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
   local.close();office.close();
  }""")
  page.get_by_role('button',name='Refresh Office shelf').click()
- page.get_by_text('2 complete books available',exact=True).wait_for()
+ page.locator('.cb-health').get_by_text('2 of 2 ready',exact=True).wait_for()
  page.once('dialog',lambda d:d.accept())
  page.get_by_label('Remove A Collection from Recipe Bench').click()
  page.get_by_text('Removed A Collection from Recipe Bench.',exact=True).wait_for()
@@ -76,7 +76,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
  assert 'A Collection' not in page.locator('.cb-open strong').all_text_contents()
  page.get_by_role('button',name='Hidden Office books (1)').click()
  page.get_by_role('button',name='Restore',exact=True).click()
- page.get_by_text('2 complete books available',exact=True).wait_for()
+ page.locator('.cb-health').get_by_text('1 of 2 ready · 1 needs attention',exact=True).wait_for()
  assert 'A Collection' in page.locator('.cb-open strong').all_text_contents()
  # Re-import the deleted book explicitly.
  page.locator('#screenCookbooks input[type=file]').set_input_files(paths[1])

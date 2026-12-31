@@ -1,3 +1,5 @@
 # Cookbook reader
 The compiled browser script is cookbooks.js. To rebuild, run esbuild cookbook.ts --bundle --format=iife --minify --target=safari16.4 --outfile=../cookbooks.js with fflate 0.8.2, idb 8.0.3 and esbuild 0.25 installed. The archive and saved-shelf modules are adapted from Fan Guys Office (MIT); see OFFICE-LICENSE.txt. Dependency licenses are in vendor/.
 No user book content is committed. Same-origin Office storage is read locally; Recipe Bench copies use a separate database/directory. The reader preserves originals exactly and displays reading-order content with safe reflow, not arbitrary publisher JavaScript/CSS.
+
+Recheck books reopens stored originals one at a time and samples the first readable EPUB section or renders page 1 of a PDF. It is not a full audit of every image and chapter. The last import receipt contains names, sizes and status on this device only. Saved copies are never removed by the check. Run CHROME_BIN=/path/to/chrome python tests/test-cookbook-recheck.py from the repository root to exercise synthetic imports and recovery in both storage backends.

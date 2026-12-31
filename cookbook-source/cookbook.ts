@@ -1,4 +1,4 @@
-import {createBook} from './book-view.js';
+import {createBook} from '../reader-engine/book-view.js';
 import {strFromU8} from 'fflate';
 import {openArchive,MB,EPUB_MAX} from './epub-archive';
 import * as office from './office-shelf';
@@ -21,7 +21,7 @@ async function readBook(file:Blob){
  const archive=await openArchive(file);const mt=await archive.get('mimetype');if(!mt||strFromU8(mt).trim()!=='application/epub+zip')throw Error('Not a valid EPUB.');
  if(archive.has('META-INF/encryption.xml')){const d=XML(await archive.get('META-INF/encryption.xml'));if(tags(d,'EncryptedData').some(e=>!['http://www.idpf.org/2008/embedding','http://ns.adobe.com/pdf/enc#RC'].includes(tags(e,'EncryptionMethod')[0]?.getAttribute('Algorithm')||'')))throw Error('This EPUB cannot be decoded.')}
  const root=tags(XML(await archive.get('META-INF/container.xml')),'rootfile')[0]?.getAttribute('full-path');if(!root)throw Error('Missing EPUB package.');
- const d=XML(await archive.get(root)),title=tags(d,'title')[0]?.textContent?.trim()||'Untitled cookbook',author=tags(d,'creator')[0]?.textContent?.trim()||'';
+ const d=XML(await archive.get(root)),title=tags(d,'title')[0]?.textContent?.trim()||(file as File).name?.replace(/\.epub$/i,'')||'Untitled cookbook',author=tags(d,'creator')[0]?.textContent?.trim()||'';
  const items=tags(d,'item'),manifest=new Map(items.map(i=>[i.getAttribute('id'),i])),byPath=new Map(items.map(i=>[resolve(root,i.getAttribute('href')||''),i]));
  const sections=tags(d,'itemref').map(ref=>{const i=manifest.get(ref.getAttribute('idref'));return i?resolve(root,i.getAttribute('href')||''):''});if(!sections.length||sections.length>2000||sections.some(p=>!p||!archive.has(p)))throw Error('EPUB reading order is incomplete or exceeds 2,000 sections.');
  const nav=items.find(i=>(i.getAttribute('properties')||'').split(/\s+/).includes('nav')),ncx=items.find(i=>i.getAttribute('media-type')==='application/x-dtbncx+xml');
@@ -50,14 +50,14 @@ let entries:Entry[]=[],active:Entry|null=null,book:Awaited<ReturnType<typeof rea
 function clearUrls(){for(const u of urls)URL.revokeObjectURL(u);urls=[];}
 function blobURL(b:Blob){const u=URL.createObjectURL(b);urls.push(u);return u;}
 const screen=el('div','screen');screen.id='screenCookbooks';screen.style.display='none';
-const top=el('div','topbar');top.append(button('‹',()=>{if(active){active=null;book=null;renderToken++;clearUrls();showShelf()}else location.hash='#/';},'backbtn'),el('div','wordmark','Cookbooks'));screen.append(top);top.querySelector('button')!.setAttribute('aria-label','Back to cookbook shelf');
+const top=el('div','topbar');top.append(button('‹',()=>{if(active){showShelf()}else location.hash='#/';},'backbtn'),el('div','wordmark','Cookbooks'));screen.append(top);top.querySelector('button')!.setAttribute('aria-label','Back to cookbook shelf');
 const status=el('p','cb-status');status.setAttribute('role','status');
 const shelf=el('section','cb-shelf'),reader=el('section','cb-reader');screen.append(status,shelf,reader);document.querySelector('main')!.append(screen);
 const hero=el('div','cb-hero');hero.append(el('div','cb-kicker','THE COOKBOOK COLLECTION'),el('h1','','The cookbook shelf'),el('p','','Your imported EPUB and PDF cookbooks, saved on this device.'));
 const controls=el('div','cb-controls');const search=el('input','cb-search') as HTMLInputElement;search.type='search';search.placeholder='Find a cookbook or author';search.setAttribute('aria-label','Search cookbooks');search.oninput=drawList;
 const picker=el('input') as HTMLInputElement;picker.type='file';picker.accept='.epub,.pdf,application/epub+zip,application/pdf';picker.multiple=true;picker.hidden=true;picker.onchange=()=>{const files=Array.from(picker.files||[]);picker.value='';void importBooks(files)};
 const list=el('div','cb-collection'),help=el('p','cb-help','Books saved in Office appear here automatically when both apps share the same browser storage. If your Office home-screen app has separate storage, open Office → EPUB & ebooks → saved book → Export EPUB, save to Files, then use Add books. Use Keep in Recipe Bench for an independent local copy.'); 
-const add=button('＋ Add books',()=>picker.click(),'cb-btn cb-primary'),refresh=button('Refresh Office shelf',()=>void showShelf());controls.append(add,refresh,picker);
+const add=button('＋ Add books',()=>picker.click(),'cb-btn cb-primary'),refresh=button('Refresh Office shelf',()=>void showShelf(true));controls.append(add,refresh,picker);
 shelf.append(hero,search,controls,list,help);
 const readerMain=el('div','r-main'),stage=el('div','b-stage'),pageWin=el('div','b-window'),flow=el('div','b-flow'),head=el('section','r-head'),body=el('article','r-text cb-pages');head.hidden=true;flow.append(head,body);pageWin.append(flow);stage.append(pageWin);readerMain.append(stage);reader.append(readerMain);
 const bookTitle=el('div','r-name'),bookAuthor=el('span'),chapterSelect=el('select') as HTMLSelectElement,readInfo=el('span'),sectionStatus=el('small');
@@ -85,7 +85,7 @@ function applyType(){document.documentElement.dataset.paper=settings.paper;reade
 function stopReader(){loading=false;loaded=false;requestedSection=-1;view.use(false);screen.classList.remove('cb-reading');chapterSelect.disabled=false;delete document.documentElement.dataset.paper;panel.hidden=true;typePanel.hidden=true;body.replaceChildren()}
 function startReader(){screen.classList.add('cb-reading');applyType();view.use(true);view.zoomTo(innerWidth<600&&settings.zoom<.74?Math.min(settings.zoom,.46):settings.zoom,true);lampBox.showZoom?.();lit(lampBox.value)}
 document.addEventListener('keydown',e=>{if(!view.on||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement||e.target instanceof HTMLButtonElement)return;if(e.key==='ArrowRight'){e.preventDefault();view.turn(1)}else if(e.key==='ArrowLeft'){e.preventDefault();view.turn(-1)}});
-let coverQueue=Promise.resolve();const covers=new Map<string,Blob>();
+const covers=new Map<string,Blob>();
 const seenRead=()=>{try{return JSON.parse(localStorage.getItem('rb-cookbook-recent')||'[]') as string[]}catch{return []}};
 const entryKey=(e:Entry)=>e.shelf+':'+e.meta.id;
 const touched=(e:Entry)=>{try{localStorage.setItem('rb-cookbook-recent',JSON.stringify([entryKey(e),...seenRead().filter(x=>x!==entryKey(e))].slice(0,30)))}catch{}};
@@ -152,11 +152,12 @@ function drawList(){
  const cat=categorySelect.value,rec=seenRead(),rank=(e:Entry)=>{const i=rec.indexOf(entryKey(e));return i<0?Infinity:i};
  const matches=entries.filter(e=>(!cat||categoryFor(e)===cat)&&(e.meta.title+' '+e.meta.author+' '+e.meta.name+' '+categoryFor(e)).toLowerCase().includes(q));
  matches.sort((a,b)=>sortSelect.value==='title'?a.meta.title.localeCompare(b.meta.title):sortSelect.value==='author'?(a.meta.author||'~').localeCompare(b.meta.author||'~')||a.meta.title.localeCompare(b.meta.title):sortSelect.value==='recent'?rank(a)-rank(b)||b.meta.updated-a.meta.updated:b.meta.updated-a.meta.updated);
+ list.dataset.shown=String(matches.length);updateHealth();
  if(!matches.length){list.append(el('div','cb-empty',q||cat?'No matching cookbooks.':'No saved books in this browser yet. Add EPUB or PDF books or open Office and save your books.'));return}
  const recent=rec.map(k=>matches.find(e=>entryKey(e)===k)).filter((e):e is Entry=>!!e);
  if(recent.length&&matches.length>1&&!q&&!cat&&groupSelect.value==='categories'){const rail=makeRail('Continue reading','Pick up where you left off',Math.min(recent.length,10));rail.parentElement!.classList.add('cb-continue-rail');for(const e of recent.slice(0,10))drawCard(e,rail,true)}
  const groups=q||cat||groupSelect.value==='all'?[[q?'Search results':cat||'All cookbooks',matches] as [string,Entry[]]]:cats.map(c=>[c,matches.filter(e=>categoryFor(e)===c)] as [string,Entry[]]);
- for(const [name,books] of groups){if(!books.length)continue;const rail=makeRail(name,books.length+' complete '+(books.length===1?'book':'books')+(books.length>1?' · Swipe to browse':''),books.length);for(const e of books)drawCard(e,rail,false)}
+ for(const [name,books] of groups){if(!books.length)continue;const rail=makeRail(name,books.length+' '+(books.length===1?'book':'books')+(books.length>1?' · Swipe to browse':''),books.length);for(const e of books)drawCard(e,rail,false)}
 }
 function editCategory(e:Entry){
  const current=categoryFor(e),editor=el('div','cb-edit-backdrop'),dialog=el('section','cb-category-dialog');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','Change book category');
@@ -169,21 +170,259 @@ function editCategory(e:Entry){
  const actions=el('div','cb-controls');actions.append(button('Cancel',close),button('Save category',()=>{const val=(choose.value==='__custom__'?custom.value:choose.value).trim();if(!val){custom.focus();return}const existing=choices.find(c=>c.toLowerCase()===val.toLowerCase());if(saveCategory(e,existing||val)){close();categorySelect.value='';drawList()}},'cb-btn cb-primary'));
  dialog.append(el('h2','','Move to a category'),el('p','cb-muted',e.meta.title),choose,custom,actions);editor.append(dialog);editor.onclick=ev=>{if(ev.target===editor)close()};document.body.append(editor);choose.focus();
 }
-function drawCard(e:Entry,rail:HTMLElement,recent:boolean){const c=el('div','cb-book');const b=button('',()=>void openBook(e),'cb-open');const art=el('span','cb-cover'),initial=el('span','cb-cover-text',e.meta.title);art.append(el('span','cb-cover-label','COOKBOOK'),initial,el('span','cb-cover-author',e.meta.author));b.append(art,el('strong','',e.meta.title),el('span','cb-muted',e.meta.author||e.meta.name),el('small','cb-source',(e.shelf==='office'?'Office · ':'On this device · ')+(/\.pdf$/i.test(e.meta.name)?'PDF · ':'EPUB · ')+(e.meta.size<MB?(Math.round(e.meta.size/1024)+' KB'):(e.meta.size/MB).toFixed(1)+' MB')));c.append(b);if(recent){c.classList.add('cb-recent-card');let n=0;try{n=+(localStorage.getItem('rb-cookbook:'+entryKey(e))||'0')}catch{}const meter=el('span','cb-progress');meter.style.setProperty('--progress',Math.max(2,Math.min(100,(n+1)/Math.max(1,e.meta.sections)*100))+'%');c.append(meter)}else if(e.shelf==='office'){const keep=button('Keep in Recipe Bench',async()=>{keep.setAttribute('disabled','');try{const f=await office.reopenEpub(e.meta);await local.keepEpub(f,{title:e.meta.title,author:e.meta.author,sections:e.meta.sections,chapter:e.meta.chapter},n=>status.textContent='Saving '+e.meta.title+' · '+Math.round(n*100)+'%');await showShelf()}catch(err){status.textContent=(err as Error).message;keep.removeAttribute('disabled')}},'cb-remove');c.append(keep)}const remove=button('Remove book',()=>void removeBook(e),'cb-remove-book');remove.setAttribute('aria-label','Remove '+e.meta.title+' from Recipe Bench');c.append(remove);if(!recent){const categoryButton=button('↳ '+categoryFor(e),()=>editCategory(e),'cb-category-button');categoryButton.setAttribute('aria-label','Change category for '+e.meta.title);c.append(categoryButton)}rail.append(c);
-  // Use the original embedded cover when available, without retaining the entire book.
-  if(e.meta.size<=EPUB_MAX)coverQueue=coverQueue.then(async()=>{try{if(!art.isConnected)return;const key=entryKey(e);let blob=covers.get(key);if(!blob){const f=await (e.shelf==='office'?office:local).reopenEpub(e.meta);const p=await parseFile(f);if(!p.cover||!art.isConnected)return;const b=await p.image(p.cover);if('pdf' in p)await p.pdf.destroy();if(!b)return;blob=b;if(blob.size<4*MB&&covers.size<48)covers.set(key,blob)}if(!art.isConnected)return;const u=URL.createObjectURL(blob),img=new Image();img.alt='';img.onload=img.onerror=()=>URL.revokeObjectURL(u);img.src=u;art.replaceChildren(img)}catch{}});
+function drawCard(e:Entry,rail:HTMLElement,recent:boolean){const c=el('div','cb-book');const b=button('',()=>void openBook(e),'cb-open');const art=el('span','cb-cover'),initial=el('span','cb-cover-text',e.meta.title);art.append(el('span','cb-cover-label','COOKBOOK'),initial,el('span','cb-cover-author',e.meta.author));b.append(art,el('strong','',e.meta.title),el('span','cb-muted',e.meta.author||e.meta.name),el('small','cb-source',(e.shelf==='office'?'Office · ':'On this device · ')+(/\.pdf$/i.test(e.meta.name)?'PDF · ':'EPUB · ')+(e.meta.size<MB?(Math.round(e.meta.size/1024)+' KB'):(e.meta.size/MB).toFixed(1)+' MB')));c.dataset.key=entryKey(e);c.append(b,el('div','cb-check'));paintCard(e,c);if(recent){c.classList.add('cb-recent-card');let n=0;try{n=+(localStorage.getItem('rb-cookbook:'+entryKey(e))||'0')}catch{}const meter=el('span','cb-progress');meter.style.setProperty('--progress',Math.max(2,Math.min(100,(n+1)/Math.max(1,e.meta.sections)*100))+'%');c.append(meter)}else if(e.shelf==='office'){const keep=button('Keep in Recipe Bench',async()=>{if(busy)return;keep.disabled=true;try{const f=await office.reopenEpub(e.meta);await importBooks([f])}catch(err){status.textContent=reason(err)}finally{keep.disabled=false}},'cb-remove');keep.disabled=busy;c.append(keep)}const remove=button('Remove book',()=>void removeBook(e),'cb-remove-book');remove.setAttribute('aria-label','Remove '+e.meta.title+' from Recipe Bench');remove.disabled=busy;c.append(remove);if(!recent){const categoryButton=button('↳ '+categoryFor(e),()=>editCategory(e),'cb-category-button');categoryButton.setAttribute('aria-label','Change category for '+e.meta.title);c.append(categoryButton)}rail.append(c);
 }
-async function showShelf(){if(book&&'pdf' in book)void book.pdf.destroy();active=null;book=null;renderToken++;clearUrls();reader.hidden=true;shelf.hidden=false;stopReader();window.scrollTo(0,0);status.textContent='Checking saved books…';const results=await Promise.allSettled([office.listEpubs(),local.listEpubs()]);entries=[];officeBooks=results[0].status==='fulfilled'?results[0].value:[];localBooks=results[1].status==='fulfilled'?results[1].value:[];const seen=new Set<string>();for(const [source,books] of [['local',localBooks],['office',officeBooks]] as const){for(const meta of books){const key=categoryKey(meta);if(seen.has(key)||(source==='office'&&hiddenOffice.has(key)))continue;seen.add(key);entries.push({meta,shelf:source})}}const hiddenCount=officeBooks.filter(m=>hiddenOffice.has(categoryKey(m))).length;restore.hidden=!hiddenCount;restore.textContent='Hidden Office books ('+hiddenCount+')';status.textContent=entries.length?entries.length+' complete book'+(entries.length===1?'':'s')+' available'+(results.some(r=>r.status==='rejected')?' · Some storage could not be read':''):(results.some(r=>r.status==='rejected')?'Some storage could not be read. You can import from Files.':'');drawList();}
-async function importBooks(files:File[]){if(!files.length)return;add.disabled=true;refresh.disabled=true;const errors:string[]=[];let count=0;try{for(const f of files){try{if(entries.some(e=>e.meta.name===f.name&&e.meta.size===f.size))continue;status.textContent='Reading '+f.name+'…';const p=await parseFile(f);const meta=await local.keepEpub(f,{title:p.title,author:p.author,sections:p.sections.length,chapter:0},n=>status.textContent='Saving '+p.title+' · '+Math.round(n*100)+'%');if(hiddenOffice.has(categoryKey(meta)))setOfficeHidden(categoryKey(meta),false);if(!assigned[categoryKey(meta)])saveCategory({meta,shelf:'local'},suggestCategory(p.title,f.name,'subjects' in p?p.subjects:[]));if('pdf' in p)await p.pdf.destroy();count++}catch(e){errors.push(f.name+': '+(e as Error).message)}}await showShelf();status.textContent=count+' book'+(count===1?'':'s')+' added. '+(errors.length?errors.join(' · '):'Full original books saved on this device.')}finally{add.disabled=false;refresh.disabled=false}}
-async function openBook(e:Entry){let tok=++renderToken;status.textContent='Opening '+e.meta.title+'…';try{const f=await (e.shelf==='office'?office:local).reopenEpub(e.meta);const p=await parseFile(f);if(tok!==renderToken){if('pdf' in p)await p.pdf.destroy();return}active=e;book=p;touched(e);shelf.hidden=true;reader.hidden=false;startReader();bookTitle.textContent=p.title;bookAuthor.textContent=p.author;chapterSelect.replaceChildren();p.sections.forEach((path,i)=>{const o=el('option','',String(i+1)+'. '+(p.labels.get(path)||'Section '+(i+1))) as HTMLOptionElement;o.value=String(i);chapterSelect.append(o)});let resume=0;try{resume=+(localStorage.getItem('rb-cookbook:'+e.shelf+':'+e.meta.id)||'0')}catch{}await readChapter(resume)}catch(err){if(tok===renderToken)status.textContent=(err as Error).message}}
+// The file, not its catalog entry, is the source of truth. Never mark an
+// import ready until a fresh handle opens and a reading sample decodes.
+type Phase='Queued'|'Reading'|'Saving'|'Checking'|'Ready'|'Already saved'|'Repaired'|'Needs attention'|'Interrupted';
+type Job={name:string,size:number,phase:Phase,detail:string};
+const checks=new Map<string,string>(); // '' = checked, otherwise the reason
+const pooled=new Map<string,Entry[]>(),checking=new Map<string,Promise<void>>();
+const historyKey='rb-cookbook-last-import-v1';
+let jobs:Job[]=[],busy=false,scan=0,loadingShelf=0,storageWarning='';
+const health=el('div','cb-health'),countLine=el('span'),progress=el('progress') as HTMLProgressElement;
+const showAll=button('Show all',()=>{search.value='';categorySelect.value='';drawList()},'cb-chip');
+const recheck=button('Recheck books',()=>void showShelf(true),'cb-chip');
+health.append(countLine,showAll,recheck,progress);
+progress.setAttribute('aria-label','Books checked');progress.hidden=true;
+const batch=el('details','cb-batch') as HTMLDetailsElement,summary=el('summary'),rows=el('div','cb-results');
+batch.append(summary,rows);batch.hidden=true;
+shelf.insertBefore(batch,filters);shelf.insertBefore(health,list);
+const retryNote=el('p','cb-retry-note','Select the original files again with Add books. Working copies are skipped.');retryNote.hidden=true;shelf.insertBefore(retryNote,list);
+const keyOf=(f:{name:string,size:number})=>JSON.stringify([f.name,f.size]);
+const pending=(phase:Phase)=>['Queued','Reading','Saving','Checking'].includes(phase);
+const problem=(phase:Phase)=>phase==='Needs attention'||phase==='Interrupted';
+const reason=(err:any)=>err?.name==='QuotaExceededError'?'Not enough device storage. Free space, then retry.':
+ err?.name==='NotFoundError'?'The saved file is missing. Select the original in Files.':
+ err?.name==='NotReadableError'?'Can’t read this file. Download it in Files first.':String(err?.message||'Unable to read this file.').slice(0,220);
+function badge(phase:Phase){
+ const x=el('span','cb-state',phase);
+ x.dataset.state=problem(phase)?'bad':pending(phase)?'wait':'ok';
+ return x;
+}
+function renderJobs(rebuild=false){
+ batch.hidden=!jobs.length;
+ const failed=jobs.filter(j=>problem(j.phase)).length,waiting=jobs.filter(j=>pending(j.phase)).length;
+ const done=jobs.length-waiting-failed;
+ summary.textContent=(waiting?'Adding books':'Last import')+' · '+done+' of '+jobs.length+' ready'+(failed?' · '+failed+(failed===1?' needs':' need')+' attention':'');
+ if(rebuild)rows.replaceChildren();
+ for(const [i,j] of jobs.entries()){
+  const row=rows.children[i] as HTMLElement||el('div','cb-result');
+  const sig=JSON.stringify([j.name,j.phase,j.detail]);
+  if(row.dataset.sig===sig)continue;
+  row.dataset.sig=sig;row.replaceChildren(el('strong','',j.name),badge(j.phase));
+  if(j.detail)row.append(el('small','',j.detail));
+  if(!row.parentElement)rows.append(row);
+  if(batch.open&&pending(j.phase)&&j.phase!=='Queued'&&rows.clientHeight>0){
+   const delta=row.getBoundingClientRect().bottom-rows.getBoundingClientRect().bottom;
+   if(delta>0)rows.scrollTop+=delta;
+  }
+ }
+
+}
+function saveJobs(){try{localStorage.setItem(historyKey,JSON.stringify(jobs))}catch{}}
+try{
+ const last=JSON.parse(localStorage.getItem(historyKey)||'[]');
+ if(Array.isArray(last))jobs=last.filter(j=>typeof j?.name==='string'&&typeof j.size==='number'&&typeof j.phase==='string');
+ for(const j of jobs)if(pending(j.phase)){j.phase='Interrupted';j.detail='Rechecking this device. If missing, choose the file again.'}
+ batch.open=jobs.some(j=>problem(j.phase));renderJobs(true);
+}catch{}
+function updateHealth(){
+ const ok=entries.filter(e=>checks.get(entryKey(e))==='').length;
+ const bad=entries.filter(e=>!!checks.get(entryKey(e))).length;
+ const n=entries.length,wait=n-ok-bad;
+ const shown=Number(list.dataset.shown||0);
+ countLine.textContent=ok+' of '+n+' ready'+(wait?' · '+wait+' checking':'')+(bad?' · '+bad+(bad===1?' needs':' need')+' attention':'')+(shown!==n?' · '+shown+' shown':'');
+ progress.hidden=!wait;progress.max=Math.max(1,n);progress.value=ok+bad;
+ showAll.hidden=!categorySelect.value&&!search.value;
+ health.hidden=!n&&!storageWarning&&!search.value;
+ health.dataset.issue=bad?'yes':'no';
+ retryNote.hidden=!bad||busy;
+ recheck.disabled=busy;
+}
+async function verify(file:File,coverKey?:string){
+ const p=await parseFile(file);
+ try{
+  if('pdf' in p){
+   const page=await pdfPage(p.pdf,1,520);
+   if(!page?.size)throw Error('Unable to render the first PDF page.');
+   if(coverKey&&covers.size<48)covers.set(coverKey,page);
+  }else{
+   let readable=false;
+   for(const path of p.sections){
+    const doc=XML(await p.archive.get(path)),node=tags(doc,'body')[0]||doc.documentElement;
+    if(node.textContent?.trim()||node.querySelector('img,svg,image,object')||node.querySelector('[style*="background"]')){
+     readable=true;break;
+    }
+   }
+   if(!readable)throw Error('No readable sections found.');
+   if(coverKey&&p.cover&&covers.size<48){
+    const image=await p.image(p.cover).catch(()=>null);
+    if(image&&image.size<4*MB)covers.set(coverKey,image);
+   }
+  }
+  return {title:p.title,author:p.author,sections:p.sections.length,chapter:0,subjects:'subjects' in p?p.subjects:[]};
+ }finally{if('pdf' in p)await p.pdf.destroy().catch(()=>{})}
+}
+function readSaved(e:Entry){return (e.shelf==='office'?office:local).reopenEpub(e.meta)}
+function paintCard(e:Entry,card:HTMLElement){
+ const k=entryKey(e),error=checks.get(k),state=error===undefined?'Checking':error?'Needs attention':'Ready';
+ const holder=card.querySelector('.cb-check')!;
+ holder.replaceChildren(badge(state));
+ if(error){
+  holder.append(el('small','cb-why',error),button('Choose file again',()=>picker.click(),'cb-chip'));
+  (holder.lastElementChild as HTMLButtonElement).disabled=busy;
+ }
+ const art=card.querySelector('.cb-cover')!,blob=covers.get(k);
+ if(blob&&!art.querySelector('img')){
+  const img=new Image(),url=URL.createObjectURL(blob);img.alt='';
+  img.onload=()=>URL.revokeObjectURL(url);
+  img.onerror=()=>{URL.revokeObjectURL(url);art.replaceChildren(el('span','cb-cover-text',e.meta.title))};
+  img.src=url;art.replaceChildren(img);
+ }
+}
+function repaint(e:Entry){
+ for(const c of list.querySelectorAll<HTMLElement>('.cb-book'))if(c.dataset.key===entryKey(e))paintCard(e,c);
+ updateHealth();
+}
+async function checkSaved(e:Entry){
+ const id=entryKey(e);
+ if(checking.has(id))return checking.get(id)!;
+ const task=(async()=>{
+  try{const f=await readSaved(e);await verify(f,id);checks.set(id,'')}
+  catch(err){checks.set(id,reason(err));covers.delete(id)}
+  finally{checking.delete(id)}
+ })();
+ checking.set(id,task);return task;
+}
+async function checkGroup(original:Entry,token:number){
+ const key=categoryKey(original.meta);
+ for(const candidate of pooled.get(key)||[original]){
+  if(token!==scan)return;
+  if(!checks.has(entryKey(candidate)))await checkSaved(candidate);
+  if(token!==scan)return;
+  if(checks.get(entryKey(candidate))===''){
+   if(original!==candidate){
+    const i=entries.indexOf(original);
+    if(i>=0){entries[i]=candidate;drawList()}
+   }
+   repaint(candidate);return;
+  }
+ }
+ repaint(original);
+}
+async function refreshBooks(force=false){
+ const seq=++loadingShelf,token=++scan;
+ const results=await Promise.allSettled([office.listEpubs(),local.listEpubs()]);
+ if(seq!==loadingShelf)return;
+ storageWarning=results.some(r=>r.status==='rejected')?'Some browser storage could not be read. Try Recheck books.':'';
+ if(results[0].status==='fulfilled')officeBooks=results[0].value;
+ if(results[1].status==='fulfilled')localBooks=results[1].value;
+ if(force){checks.clear();covers.clear()}
+ pooled.clear();entries=[];
+ for(const [source,books] of [['local',localBooks],['office',officeBooks]] as const){
+  for(const meta of books){
+   const key=categoryKey(meta);
+   if(source==='office'&&hiddenOffice.has(key))continue;
+   if(!pooled.has(key))pooled.set(key,[]);
+   pooled.get(key)!.push({meta,shelf:source});
+  }
+ }
+ for(const options of pooled.values())entries.push(options.find(e=>checks.get(entryKey(e))==='')||options[0]);
+ const hiddenCount=officeBooks.filter(m=>hiddenOffice.has(categoryKey(m))).length;
+ restore.hidden=!hiddenCount;restore.textContent='Hidden Office books ('+hiddenCount+')';
+ drawList();
+ if(!busy&&!active)status.textContent=storageWarning;
+ for(const e of [...entries]){
+  if(token!==scan)return;
+  await checkGroup(e,token);
+ }
+ if(token!==scan||busy)return;
+ // A historical success is not proof of a file after a refresh or removal.
+ for(const j of jobs){
+  const match=entries.find(e=>categoryKey(e.meta)===keyOf(j));
+  if(j.phase==='Interrupted'){
+   if(match&&checks.get(entryKey(match))===''){j.phase='Ready';j.detail='Found on this device after rechecking.'}
+   else j.detail='Not verified. Use Add books to select this file again.';
+  }else if(!problem(j.phase)&&match&&checks.get(entryKey(match))){
+   j.phase='Needs attention';j.detail=checks.get(entryKey(match))!;
+  }
+ }
+ if(!storageWarning)jobs=jobs.filter(j=>problem(j.phase)||entries.some(e=>categoryKey(e.meta)===keyOf(j)));
+ renderJobs();saveJobs();
+}
+async function showShelf(force=false){
+ if(book&&'pdf' in book)void book.pdf.destroy();
+ active=null;book=null;renderToken++;clearUrls();reader.hidden=true;shelf.hidden=false;stopReader();window.scrollTo(0,0);
+ if(busy){drawList();return}
+ status.textContent='Checking saved books…';await refreshBooks(force);
+}
+async function importBooks(files:File[]){
+ if(!files.length||busy)return;
+ busy=true;add.disabled=refresh.disabled=recheck.disabled=picker.disabled=true;
+ ++scan;++loadingShelf;
+ search.value='';categorySelect.value='';
+ jobs=files.map(f=>({name:f.name,size:f.size,phase:'Queued',detail:''}));
+ batch.open=true;renderJobs(true);saveJobs();drawList();let count=0,duplicates=0;
+ try{
+  await Promise.allSettled([...checking.values()]);
+  const existing=await local.listEpubs();
+  const available=existing.map(meta=>({meta,shelf:'local'} as Entry));
+  for(const [i,f] of files.entries()){
+   const j=jobs[i];
+   function state(phase:Phase,detail=''){
+    const changed=j.phase!==phase;j.phase=phase;j.detail=detail;
+    if(changed)saveJobs();
+    renderJobs();
+    if(!active)status.textContent='Book '+(i+1)+' of '+files.length+' · '+phase+' · '+f.name+(phase==='Saving'?' · '+detail:'');
+   }
+   try{
+    state('Checking');
+    const matches=available.filter(e=>categoryKey(e.meta)===keyOf(f));
+    let duplicate=false;
+    for(const e of matches){
+     await checkSaved(e);
+     if(checks.get(entryKey(e))===''){duplicate=true;break}
+    }
+    if(duplicate){duplicates++;state('Already saved','Saved copy opened successfully.');continue}
+    state('Reading');
+    const info=await verify(f);
+    state('Saving','0%');
+    const meta=await local.keepEpub(f,info,n=>state('Saving',Math.min(99,Math.floor(n*100))+'%'));
+    const entry:Entry={meta,shelf:'local'};
+    state('Checking','Opening the saved copy…');
+    await checkSaved(entry);
+    if(checks.get(entryKey(entry)))throw Error(checks.get(entryKey(entry)));
+    available.unshift(entry);
+    const k=categoryKey(meta);
+    if(hiddenOffice.has(k))setOfficeHidden(k,false);
+    if(!assigned[k])saveCategory(entry,suggestCategory(info.title,f.name,info.subjects));
+    count++;state(matches.length?'Repaired':'Ready',meta.title);
+    const n=entries.findIndex(e=>categoryKey(e.meta)===k);
+    if(n<0)entries.unshift(entry);else entries[n]=entry;
+    if(!active)drawList();
+   }catch(err){state('Needs attention',reason(err))}
+  }
+ }catch(err){for(const j of jobs)if(pending(j.phase)){j.phase='Needs attention';j.detail=reason(err)}}
+ finally{
+  busy=false;add.disabled=refresh.disabled=recheck.disabled=picker.disabled=false;
+  const failed=jobs.filter(j=>problem(j.phase)).length;
+  batch.open=!!failed;renderJobs(true);saveJobs();
+  if(!active){
+   try{await refreshBooks()}catch(err){storageWarning=reason(err)}
+   if(!active&&!busy)status.textContent=count+' book'+(count===1?'':'s')+' added.'+(duplicates?' '+duplicates+' already verified.':'')+(failed?' '+failed+' failed. See Last import.':'')+(storageWarning?' '+storageWarning:'');
+  }
+ }
+}
+async function openBook(e:Entry){let tok=++renderToken;status.textContent='Opening '+e.meta.title+'…';try{const f=await (e.shelf==='office'?office:local).reopenEpub(e.meta);const p=await parseFile(f);if(tok!==renderToken){if('pdf' in p)await p.pdf.destroy();return}active=e;book=p;touched(e);shelf.hidden=true;reader.hidden=false;startReader();bookTitle.textContent=p.title;bookAuthor.textContent=p.author;chapterSelect.replaceChildren();p.sections.forEach((path,i)=>{const o=el('option','',String(i+1)+'. '+(p.labels.get(path)||'Section '+(i+1))) as HTMLOptionElement;o.value=String(i);chapterSelect.append(o)});let resume=0;try{resume=+(localStorage.getItem('rb-cookbook:'+e.shelf+':'+e.meta.id)||'0')}catch{}await readChapter(Number.isInteger(resume)&&resume>=0&&resume<p.sections.length?resume:0)}catch(err){if(tok===renderToken){checks.set(entryKey(e),reason(err));repaint(e);status.textContent=reason(err)}}}
 const allowed=new Set('p h1 h2 h3 h4 h5 h6 div span section article header footer aside blockquote pre code em strong b i u s sub sup small br hr ul ol li dl dt dd table thead tbody tfoot tr th td caption figure figcaption img a abbr cite q mark'.split(' '));
 const blocked=new Set('script style iframe embed audio video form input button link meta head noscript'.split(' '));
 async function readChapter(i:number){const p=book,e=active;if(!p||!e||i<0||i>=p.sections.length||loading)return;
  const tok=++renderToken;loading=true;requestedSection=i;view.pause();chapterSelect.disabled=true;prev.disabled=true;next.disabled=true;status.textContent='Preparing section '+(i+1)+' of '+p.sections.length+'…';
  const freshUrls:string[]=[];const stagedUrl=(b:Blob)=>{const u=URL.createObjectURL(b);freshUrls.push(u);return u};
  const discard=()=>freshUrls.forEach(u=>URL.revokeObjectURL(u));
- function commit(content:Node,spot:number,message=''){if(tok!==renderToken){discard();return false}const old=urls;urls=freshUrls;body.replaceChildren(content);current=i;chapterSelect.value=String(i);chapterSelect.disabled=false;loading=false;loaded=true;requestedSection=-1;status.textContent=message;view.show({page:i+1,total:p!.sections.length,title:p!.title,spot});old.forEach(u=>URL.revokeObjectURL(u));return true}
- function fail(err:unknown){discard();if(tok!==renderToken)return;loading=false;requestedSection=-1;chapterSelect.disabled=false;chapterSelect.value=String(current);status.textContent='Section '+(i+1)+' could not load. '+(err as Error).message;prev.disabled=!loaded||!view.can(-1);next.disabled=!loaded||!view.can(1);if(!loaded){const retry=button('Retry section',()=>void readChapter(i));status.append(' ',retry)}}
+ function commit(content:Node,spot:number,message=''){if(tok!==renderToken){discard();return false}const old=urls;urls=freshUrls;body.replaceChildren(content);current=i;checks.set(entryKey(e!),'');chapterSelect.value=String(i);chapterSelect.disabled=false;loading=false;loaded=true;requestedSection=-1;status.textContent=message;view.show({page:i+1,total:p!.sections.length,title:p!.title,spot});old.forEach(u=>URL.revokeObjectURL(u));return true}
+ function fail(err:unknown){discard();if(tok!==renderToken)return;loading=false;requestedSection=-1;chapterSelect.disabled=false;chapterSelect.value=String(current);status.textContent='Section '+(i+1)+' could not load. '+(err as Error).message;prev.disabled=!loaded||!view.can(-1);next.disabled=!loaded||!view.can(1);if(!loaded){checks.set(entryKey(e!),reason(err));const retry=button('Retry section',()=>void readChapter(i));status.append(' ',retry)}}
  let imageBytes=0,found=0,missing=0;const href=p.sections[i],frag=document.createDocumentFragment();
  try{
  if('pdf' in p){const blob=await pdfPage(p.pdf,i+1,1600);if(tok!==renderToken){discard();return}if(!blob)throw Error('PDF page could not be rendered.');const image=new Image();image.alt='Original PDF page '+(i+1);image.src=stagedUrl(blob);await image.decode();const figure=el('figure','cb-pdfpage');figure.append(image);commit(figure,0);return}
@@ -232,6 +471,6 @@ bridge.parseHash=()=>location.hash.replace(/^#\/?/,'')==='cookbooks'?{screen:'co
 bridge.applyRoute=(r:any)=>{if(r.screen==='cookbooks'){bridge.showScreen('cookbooks');screen.style.display='block';document.querySelectorAll('.bottomnav button').forEach(x=>x.removeAttribute('aria-current'));nav.setAttribute('aria-current','true');window.scrollTo(0,0);void showShelf()}else{if(book&&'pdf' in book)void book.pdf.destroy();book=null;active=null;stopReader();screen.style.display='none';nav.removeAttribute('aria-current');renderToken++;clearUrls();oldRoute(r)}};
 const goto=()=>bridge.navigate({screen:'cookbooks'});
 const nav=button('',()=>{}) as HTMLButtonElement;nav.id='navCookbooks';nav.className='';nav.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1v15"/></svg>Books';nav.onclick=goto;document.querySelector('.bottomnav')!.insertBefore(nav,byId('navSaved'));
-const promo=button('',()=>{},'cb-promo');promo.onclick=goto;promo.append(el('span','cb-promo-icon','▤'),el('span','cb-promo-copy',''),el('span','cb-promo-arrow','›'));promo.children[1].append(el('strong','','Cookbooks'),el('small','','Your complete books, ready to read.'));
+const promo=button('',()=>{},'cb-promo');promo.onclick=goto;promo.append(el('span','cb-promo-icon','▤'),el('span','cb-promo-copy',''),el('span','cb-promo-arrow','›'));promo.children[1].append(el('strong','','Cookbooks'),el('small','','Add books or check saved copies.'));
 byId('homeBrowse').prepend(promo);
 if(bridge.parseHash().screen==='cookbooks')bridge.applyRoute({screen:'cookbooks'});
