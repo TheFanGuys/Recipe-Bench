@@ -1,5 +1,5 @@
 import {openDB} from 'idb';
-import {EPUB_MAX,MB} from './epub-archive';
+import {BOOK_MAX,SIZE_ERROR,MB} from './epub-archive';
 
 export type SavedEpub={id:string;name:string;title:string;author:string;size:number;sections:number;chapter:number;updated:number;backend:'opfs'|'chunks';parts:number};
 const db=()=>openDB('recipe-bench-cookbooks-v1',1,{upgrade(d){d.createObjectStore('books',{keyPath:'id'});d.createObjectStore('chunks');}});
@@ -8,7 +8,7 @@ async function folder(){const root=await navigator.storage.getDirectory();return
 export async function listEpubs():Promise<SavedEpub[]>{const d=await db();try{return (await d.getAll('books')).sort((a,b)=>b.updated-a.updated);}finally{d.close();}}
 async function dropChunks(id:string,parts:number){const d=await db();try{const tx=d.transaction('chunks','readwrite');for(let i=0;i<parts;i++)await tx.store.delete(id+':'+i);await tx.done;}finally{d.close();}}
 export async function keepEpub(file:File,info:{title:string;author:string;sections:number;chapter:number},progress:(n:number)=>void,signal?:AbortSignal):Promise<SavedEpub>{
- if(file.size>EPUB_MAX)throw Error('Choose an EPUB up to 700 MB.');
+ if(file.size>BOOK_MAX)throw Error(SIZE_ERROR);
  const check=()=>{if(signal?.aborted)throw new DOMException('Copy cancelled','AbortError');};
  const estimate=await navigator.storage?.estimate?.().catch(()=>undefined);
  if(estimate?.quota!==undefined&&estimate.usage!==undefined&&estimate.quota-estimate.usage<file.size)throw Error('Not enough browser storage to keep this book. Your original is unchanged.');

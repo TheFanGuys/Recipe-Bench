@@ -1,6 +1,8 @@
 import {inflateSync,strFromU8} from 'fflate';
 export const MB=1024*1024;
-export const EPUB_MAX=700*MB;
+// Decimal GB, like the Files picker. Stay below signed 32-bit PDF offsets.
+export const BOOK_MAX=2_000_000_000;
+export const SIZE_ERROR='Choose an EPUB or PDF up to 2 GB per book.';
 const ENTRY_MAX=32*MB, DIRECTORY_MAX=16*MB;
 type Entry={offset:number;size:number;compressed:number;method:number;flags:number;crc:number};
 const u16=(v:DataView,p:number)=>v.getUint16(p,true);
@@ -8,7 +10,7 @@ const u32=(v:DataView,p:number)=>v.getUint32(p,true);
 const table=Uint32Array.from({length:256},(_,i)=>{let c=i;for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0;});
 function crc32(b:Uint8Array){let c=0xffffffff;for(const n of b)c=table[(c^n)&255]^(c>>>8);return (c^0xffffffff)>>>0;}
 export async function openArchive(file:Blob){
- if(file.size>EPUB_MAX)throw Error('Choose an EPUB up to 700 MB.');
+ if(file.size>BOOK_MAX)throw Error(SIZE_ERROR);
  const read=async(start:number,length:number)=>{if(start<0||length<0||start+length>file.size)throw Error('Invalid EPUB archive offset.');return new Uint8Array(await file.slice(start,start+length).arrayBuffer());};
  const tailStart=Math.max(0,file.size-65557),tail=await read(tailStart,file.size-tailStart),tv=new DataView(tail.buffer);let end=-1;
  for(let p=tail.length-22;p>=0;p--)if(u32(tv,p)===0x06054b50&&p+22+u16(tv,p+20)===tail.length){end=p;break;}

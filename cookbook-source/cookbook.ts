@@ -1,6 +1,6 @@
 import {createBook} from '../reader-engine/book-view.js';
 import {strFromU8} from 'fflate';
-import {openArchive,MB,EPUB_MAX} from './epub-archive';
+import {openArchive,MB,BOOK_MAX,SIZE_ERROR} from './epub-archive';
 import * as office from './office-shelf';
 import * as local from './local-shelf';
 import {DEFAULT_CATEGORIES,suggestCategory} from './categories';
@@ -15,7 +15,45 @@ function resolve(base:string,href:string){href=href.trim();let raw=href.split(/[
 type PDFBook={pdf:any,title:string,author:string,sections:string[],labels:Map<string,string>,cover:string,image:(p:string)=>Promise<Blob|null>,archive?:never};
 let pdfLib:any;
 async function pdfPage(pdf:any,n:number,scaleFactor:number){const page=await pdf.getPage(n),viewport=page.getViewport({scale:1}),scale=Math.min(2.4,scaleFactor/Math.max(viewport.width,viewport.height)),v=page.getViewport({scale});const canvas=document.createElement('canvas');canvas.width=Math.ceil(v.width);canvas.height=Math.ceil(v.height);await page.render({canvasContext:canvas.getContext('2d'),viewport:v}).promise;const b=await new Promise<Blob|null>(r=>canvas.toBlob(r,'image/png'));canvas.width=canvas.height=0;page.cleanup();return b}
-async function readPDF(file:Blob):Promise<PDFBook>{if(file.size>EPUB_MAX)throw Error('Choose a PDF up to 700 MB.');if(!pdfLib){pdfLib=await import(new URL('reader-engine/pdf.min.mjs',document.baseURI).href);pdfLib.GlobalWorkerOptions.workerSrc=new URL('reader-engine/pdf.worker.min.mjs',document.baseURI).href}const bytes=new Uint8Array(await file.arrayBuffer());const pdf=await pdfLib.getDocument({data:bytes,isEvalSupported:false,disableFontFace:false,useSystemFonts:true}).promise;const m=await pdf.getMetadata().catch(()=>({info:{}}));const title=m.info?.Title||((file as File).name||'Cookbook').replace(/\.pdf$/i,''),author=m.info?.Author||'';const sections=Array.from({length:pdf.numPages},(_,i)=>String(i+1));return {pdf,title,author,sections,labels:new Map(),cover:'1',image:async n=>pdfPage(pdf,+n,520)}}
+async function readPDF(file:Blob):Promise<PDFBook>{
+ if(file.size>BOOK_MAX)throw Error(SIZE_ERROR);
+ if(!pdfLib){
+  pdfLib=await import(new URL('reader-engine/pdf.min.mjs',document.baseURI).href);
+  pdfLib.GlobalWorkerOptions.workerSrc=new URL('reader-engine/pdf.worker.min.mjs',document.baseURI).href;
+ }
+ const options={isEvalSupported:false,disableFontFace:false,useSystemFonts:true};
+ // Large PDFs: supply file ranges to the existing local PDF.js worker. Do
+ // not materialize a full-file ArrayBuffer on the UI thread or prefetch
+ // the entire book just to draw the cover. PDF.js still needs worker memory.
+ const block=256*1024;
+ let task:any;
+ if(file.size<=8*MB){
+  task=pdfLib.getDocument({...options,data:new Uint8Array(await file.arrayBuffer())});
+ }else{
+  const first=new Uint8Array(await file.slice(0,block).arrayBuffer());
+  const range=new pdfLib.PDFDataRangeTransport(file.size,first,true);
+  let stopped=false;
+  range.abort=()=>{stopped=true};
+  range.requestDataRange=async(begin:number,end:number)=>{
+   try{
+    const bytes=await file.slice(begin,end).arrayBuffer();
+    if(stopped)return;
+    if(bytes.byteLength!==end-begin)throw Error('Incomplete PDF range.');
+    range.onDataRange(begin,new Uint8Array(bytes));
+   }catch{
+    if(!stopped){stopped=true;void task.destroy().catch(()=>{})}
+   }
+  };
+  task=pdfLib.getDocument({...options,range,length:file.size,rangeChunkSize:block,disableAutoFetch:true,disableStream:true});
+ }
+ try{
+  const pdf=await task.promise;
+  const m=await pdf.getMetadata().catch(()=>({info:{}}));
+  const title=m.info?.Title||((file as File).name||'Cookbook').replace(/\.pdf$/i,''),author=m.info?.Author||'';
+  const sections=Array.from({length:pdf.numPages},(_,i)=>String(i+1));
+  return {pdf,title,author,sections,labels:new Map(),cover:'1',image:async n=>pdfPage(pdf,+n,520)};
+ }catch(err){await task.destroy().catch(()=>{});throw err}
+}
 async function parseFile(file:File){return /\.pdf$/i.test(file.name)||file.type==='application/pdf'?readPDF(file):readBook(file)}
 async function readBook(file:Blob){
  const archive=await openArchive(file);const mt=await archive.get('mimetype');if(!mt||strFromU8(mt).trim()!=='application/epub+zip')throw Error('Not a valid EPUB.');
@@ -53,7 +91,7 @@ const screen=el('div','screen');screen.id='screenCookbooks';screen.style.display
 const top=el('div','topbar');top.append(button('‹',()=>{if(active){showShelf()}else location.hash='#/';},'backbtn'),el('div','wordmark','Cookbooks'));screen.append(top);top.querySelector('button')!.setAttribute('aria-label','Back to cookbook shelf');
 const status=el('p','cb-status');status.setAttribute('role','status');
 const shelf=el('section','cb-shelf'),reader=el('section','cb-reader');screen.append(status,shelf,reader);document.querySelector('main')!.append(screen);
-const hero=el('div','cb-hero');hero.append(el('div','cb-kicker','THE COOKBOOK COLLECTION'),el('h1','','The cookbook shelf'),el('p','','Your imported EPUB and PDF cookbooks, saved on this device.'));
+const hero=el('div','cb-hero');hero.append(el('div','cb-kicker','THE COOKBOOK COLLECTION'),el('h1','','The cookbook shelf'),el('p','','EPUB and PDF · Up to 2 GB per book. Saved on this device.'));
 const controls=el('div','cb-controls');const search=el('input','cb-search') as HTMLInputElement;search.type='search';search.placeholder='Find a cookbook or author';search.setAttribute('aria-label','Search cookbooks');search.oninput=drawList;
 const picker=el('input') as HTMLInputElement;picker.type='file';picker.accept='.epub,.pdf,application/epub+zip,application/pdf';picker.multiple=true;picker.hidden=true;picker.onchange=()=>{const files=Array.from(picker.files||[]);picker.value='';void importBooks(files)};
 const list=el('div','cb-collection'),help=el('p','cb-help','Books saved in Office appear here automatically when both apps share the same browser storage. If your Office home-screen app has separate storage, open Office → EPUB & ebooks → saved book → Export EPUB, save to Files, then use Add books. Use Keep in Recipe Bench for an independent local copy.'); 
@@ -170,7 +208,7 @@ function editCategory(e:Entry){
  const actions=el('div','cb-controls');actions.append(button('Cancel',close),button('Save category',()=>{const val=(choose.value==='__custom__'?custom.value:choose.value).trim();if(!val){custom.focus();return}const existing=choices.find(c=>c.toLowerCase()===val.toLowerCase());if(saveCategory(e,existing||val)){close();categorySelect.value='';drawList()}},'cb-btn cb-primary'));
  dialog.append(el('h2','','Move to a category'),el('p','cb-muted',e.meta.title),choose,custom,actions);editor.append(dialog);editor.onclick=ev=>{if(ev.target===editor)close()};document.body.append(editor);choose.focus();
 }
-function drawCard(e:Entry,rail:HTMLElement,recent:boolean){const c=el('div','cb-book');const b=button('',()=>void openBook(e),'cb-open');const art=el('span','cb-cover'),initial=el('span','cb-cover-text',e.meta.title);art.append(el('span','cb-cover-label','COOKBOOK'),initial,el('span','cb-cover-author',e.meta.author));b.append(art,el('strong','',e.meta.title),el('span','cb-muted',e.meta.author||e.meta.name),el('small','cb-source',(e.shelf==='office'?'Office · ':'On this device · ')+(/\.pdf$/i.test(e.meta.name)?'PDF · ':'EPUB · ')+(e.meta.size<MB?(Math.round(e.meta.size/1024)+' KB'):(e.meta.size/MB).toFixed(1)+' MB')));c.dataset.key=entryKey(e);c.append(b,el('div','cb-check'));paintCard(e,c);if(recent){c.classList.add('cb-recent-card');let n=0;try{n=+(localStorage.getItem('rb-cookbook:'+entryKey(e))||'0')}catch{}const meter=el('span','cb-progress');meter.style.setProperty('--progress',Math.max(2,Math.min(100,(n+1)/Math.max(1,e.meta.sections)*100))+'%');c.append(meter)}else if(e.shelf==='office'){const keep=button('Keep in Recipe Bench',async()=>{if(busy)return;keep.disabled=true;try{const f=await office.reopenEpub(e.meta);await importBooks([f])}catch(err){status.textContent=reason(err)}finally{keep.disabled=false}},'cb-remove');keep.disabled=busy;c.append(keep)}const remove=button('Remove book',()=>void removeBook(e),'cb-remove-book');remove.setAttribute('aria-label','Remove '+e.meta.title+' from Recipe Bench');remove.disabled=busy;c.append(remove);if(!recent){const categoryButton=button('↳ '+categoryFor(e),()=>editCategory(e),'cb-category-button');categoryButton.setAttribute('aria-label','Change category for '+e.meta.title);c.append(categoryButton)}rail.append(c);
+function drawCard(e:Entry,rail:HTMLElement,recent:boolean){const c=el('div','cb-book');const b=button('',()=>void openBook(e),'cb-open');const art=el('span','cb-cover'),initial=el('span','cb-cover-text',e.meta.title);art.append(el('span','cb-cover-label','COOKBOOK'),initial,el('span','cb-cover-author',e.meta.author));b.append(art,el('strong','',e.meta.title),el('span','cb-muted',e.meta.author||e.meta.name),el('small','cb-source',(e.shelf==='office'?'Office · ':'On this device · ')+(/\.pdf$/i.test(e.meta.name)?'PDF · ':'EPUB · ')+(e.meta.size<MB?(Math.round(e.meta.size/1024)+' KB'):e.meta.size>=1e9?(e.meta.size/1e9).toFixed(2)+' GB':(e.meta.size/MB).toFixed(1)+' MB')));c.dataset.key=entryKey(e);c.append(b,el('div','cb-check'));paintCard(e,c);if(recent){c.classList.add('cb-recent-card');let n=0;try{n=+(localStorage.getItem('rb-cookbook:'+entryKey(e))||'0')}catch{}const meter=el('span','cb-progress');meter.style.setProperty('--progress',Math.max(2,Math.min(100,(n+1)/Math.max(1,e.meta.sections)*100))+'%');c.append(meter)}else if(e.shelf==='office'){const keep=button('Keep in Recipe Bench',async()=>{if(busy)return;keep.disabled=true;try{const f=await office.reopenEpub(e.meta);await importBooks([f])}catch(err){status.textContent=reason(err)}finally{keep.disabled=false}},'cb-remove');keep.disabled=busy;c.append(keep)}const remove=button('Remove book',()=>void removeBook(e),'cb-remove-book');remove.setAttribute('aria-label','Remove '+e.meta.title+' from Recipe Bench');remove.disabled=busy;c.append(remove);if(!recent){const categoryButton=button('↳ '+categoryFor(e),()=>editCategory(e),'cb-category-button');categoryButton.setAttribute('aria-label','Change category for '+e.meta.title);c.append(categoryButton)}rail.append(c);
 }
 // The file, not its catalog entry, is the source of truth. Never mark an
 // import ready until a fresh handle opens and a reading sample decodes.
@@ -377,6 +415,7 @@ async function importBooks(files:File[]){
     if(!active)status.textContent='Book '+(i+1)+' of '+files.length+' · '+phase+' · '+f.name+(phase==='Saving'?' · '+detail:'');
    }
    try{
+    if(f.size>BOOK_MAX)throw Error(SIZE_ERROR);
     state('Checking');
     const matches=available.filter(e=>categoryKey(e.meta)===keyOf(f));
     let duplicate=false;
