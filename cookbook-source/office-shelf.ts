@@ -1,3 +1,4 @@
+import {joinSavedParts} from './saved-parts';
 import {openDB} from 'idb';
 import {BOOK_MAX,SIZE_ERROR,MB} from './epub-archive';
 
@@ -24,7 +25,9 @@ export async function keepEpub(file:File,info:{title:string;author:string;sectio
 }
 export async function reopenEpub(meta:SavedEpub):Promise<File>{
  if(meta.backend==='opfs'){const f=await (await (await folder()).getFileHandle(meta.id+'.epub')).getFile();if(f.size!==meta.size)throw Error('Saved copy is incomplete. Reopen the original from Files.');return new File([f],meta.name,{type:'application/epub+zip'});}
- const d=await db();try{const chunks:Blob[]=[];for(let i=0;i<meta.parts;i++){const chunk=await d.get('chunks',meta.id+':'+i);if(!(chunk instanceof Blob))throw Error('Saved copy is incomplete. Reopen the original from Files.');chunks.push(chunk);}const f=new File(chunks,meta.name,{type:'application/epub+zip'});if(f.size!==meta.size)throw Error('Saved copy is incomplete.');return f;}finally{d.close();}
+ const d=await db();
+ try{return await joinSavedParts(meta,key=>d.get('chunks',key))}
+ finally{d.close()}
 }
 export async function rememberEpub(id:string,chapter:number){const d=await db();try{const tx=d.transaction('books','readwrite'),meta=await tx.store.get(id);if(meta)await tx.store.put({...meta,chapter,updated:Date.now()});await tx.done;}finally{d.close();}}
 export async function removeEpub(meta:SavedEpub){

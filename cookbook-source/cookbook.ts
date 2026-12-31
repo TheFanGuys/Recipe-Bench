@@ -91,7 +91,7 @@ const screen=el('div','screen');screen.id='screenCookbooks';screen.style.display
 const top=el('div','topbar');top.append(button('‹',()=>{if(active){showShelf()}else location.hash='#/';},'backbtn'),el('div','wordmark','Cookbooks'));screen.append(top);top.querySelector('button')!.setAttribute('aria-label','Back to cookbook shelf');
 const status=el('p','cb-status');status.setAttribute('role','status');
 const shelf=el('section','cb-shelf'),reader=el('section','cb-reader');screen.append(status,shelf,reader);document.querySelector('main')!.append(screen);
-const hero=el('div','cb-hero');hero.append(el('div','cb-kicker','THE COOKBOOK COLLECTION'),el('h1','','The cookbook shelf'),el('p','','EPUB and PDF · Up to 2 GB per book. Saved on this device.'));
+const hero=el('div','cb-hero');hero.append(el('div','cb-kicker','THE COOKBOOK COLLECTION'),el('h1','','The cookbook shelf'),el('p','','EPUB and PDF · Up to 2 GB per book. Keep this page open while saving.'));
 const controls=el('div','cb-controls');const search=el('input','cb-search') as HTMLInputElement;search.type='search';search.placeholder='Find a cookbook or author';search.setAttribute('aria-label','Search cookbooks');search.oninput=drawList;
 const picker=el('input') as HTMLInputElement;picker.type='file';picker.accept='.epub,.pdf,application/epub+zip,application/pdf';picker.multiple=true;picker.hidden=true;picker.onchange=()=>{const files=Array.from(picker.files||[]);picker.value='';void importBooks(files)};
 const list=el('div','cb-collection'),help=el('p','cb-help','Books saved in Office appear here automatically when both apps share the same browser storage. If your Office home-screen app has separate storage, open Office → EPUB & ebooks → saved book → Export EPUB, save to Files, then use Add books. Use Keep in Recipe Bench for an independent local copy.'); 
@@ -379,15 +379,17 @@ async function refreshBooks(force=false){
  // A historical success is not proof of a file after a refresh or removal.
  for(const j of jobs){
   const match=entries.find(e=>categoryKey(e.meta)===keyOf(j));
-  if(j.phase==='Interrupted'){
-   if(match&&checks.get(entryKey(match))===''){j.phase='Ready';j.detail='Found on this device after rechecking.'}
-   else j.detail='Not verified. Use Add books to select this file again.';
-  }else if(!problem(j.phase)&&match&&checks.get(entryKey(match))){
+  if(problem(j.phase)&&match&&checks.get(entryKey(match))===''&&match.shelf==='local'){
+   j.phase='Ready';j.detail='Saved copy opened successfully on this device.';
+  }else if(j.phase==='Interrupted'){
+   j.detail='Not verified. Use Add books to select this file again.';
+  }else if(match&&checks.get(entryKey(match))){
    j.phase='Needs attention';j.detail=checks.get(entryKey(match))!;
   }
  }
  if(!storageWarning)jobs=jobs.filter(j=>problem(j.phase)||entries.some(e=>categoryKey(e.meta)===keyOf(j)));
- renderJobs();saveJobs();
+ if(!jobs.some(j=>problem(j.phase)))batch.open=false;
+ renderJobs(true);saveJobs();
 }
 async function showShelf(force=false){
  if(book&&'pdf' in book)void book.pdf.destroy();
